@@ -12,7 +12,7 @@
   --color-border:      rgba(255, 255, 255, 0.08);
   --color-text:        #b8bece;
   --color-text-strong: #eef0f5;
-  --color-accent:      #3b82f6;       /* azul eléctrico */
+  --color-accent:      #2563c4;       /* azul eléctrico */
   --color-accent-2:    #60a5fa;
   --color-accent-glow: rgba(59, 130, 246, 0.25);
   --color-wa:          #25d366;
@@ -29,8 +29,8 @@
 
   /* Radios */
   --radius-sm:  0.5rem;
-  --radius-md:  1rem;
-  --radius-lg:  1.5rem;
+  --radius-md:  0.25rem;
+  --radius-lg:  0.5rem;
 
   /* Sombras */
   --shadow-card: 0 4px 32px rgba(0, 0, 0, 0.45);
@@ -154,7 +154,7 @@ button {
 
 .btn-primary:hover {
   background: var(--color-accent-2);
-  box-shadow: var(--shadow-glow);
+
 }
 
 .btn-wa {
@@ -177,3 +177,14 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+html { scroll-padding-top: 6rem; }
+body { overflow-x: clip; }
+main { min-width: 0; }
+.section-inner { min-width: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip-link { position: fixed; left: 1rem; top: -100px; z-index: 200; background: var(--color-text-strong); color: var(--color-bg); padding: .75rem; }
+.skip-link:focus { top: 1rem; }
+.btn { white-space: normal; justify-content: center; min-height: 44px; }
+.btn-wa { color: #072812; }
+@media (max-width: 600px) { :root { --section-pad-v: 3.5rem; } }

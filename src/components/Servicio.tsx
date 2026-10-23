@@ -1,4 +1,5 @@
 import { business, formatearPrecio } from '../config/business';
+import Icon from './Icon';
 import './Servicio.css';
 
 export default function Servicio() {
@@ -7,6 +8,7 @@ export default function Servicio() {
   return (
     <section
       id="servicio"
+      tabIndex={-1}
       className="servicio section-wrapper"
       aria-labelledby="servicio-heading"
     >
@@ -44,7 +46,7 @@ export default function Servicio() {
 
         {/* Tarjeta de precio */}
         <div className="servicio-card" role="complementary" aria-label="Precio del servicio">
-          <p className="servicio-card-label">Precio del lavado completo</p>
+          <p className="servicio-card-label"><Icon name="car" /> Precio del lavado completo</p>
           <p className="servicio-card-precio" aria-label={`Precio: ${precioFormateado}`}>
             {precioFormateado}
           </p>
@@ -52,8 +54,7 @@ export default function Servicio() {
           <span className="servicio-card-tag">Todo incluido</span>
           <div className="servicio-card-divider" aria-hidden="true" />
           <p className="servicio-card-note">
-            El precio cubre todos los ítems del servicio. Sin costos adicionales
-            por tamaño de vehículo o extras.
+            El precio incluye todos los ítems detallados para el lavado completo.
           </p>
         </div>
       </div>

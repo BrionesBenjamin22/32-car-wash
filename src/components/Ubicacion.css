@@ -1,100 +1,26 @@
-/* ============================================================
-   Ubicacion.css – Dirección y horarios
-   ============================================================ */
-
-.ubicacion {
-  background: var(--color-bg);
-}
-
-.ubicacion-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 2rem;
-  align-items: start;
-}
-
-@media (max-width: 640px) {
-  .ubicacion-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* Tarjetas */
-.ubicacion-card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 1.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.ubicacion-card-icon {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--radius-sm);
-  background: rgba(59, 130, 246, 0.12);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-accent-2);
-  flex-shrink: 0;
-}
-
-.ubicacion-card-title {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-text);
-}
-
-.ubicacion-card-value {
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--color-text-strong);
-  line-height: 1.5;
-}
-
-.ubicacion-maps-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: var(--color-accent-2);
-  text-decoration: none;
-  margin-top: 0.25rem;
-  border-radius: 4px;
-  transition: color var(--transition);
-}
-
-.ubicacion-maps-link:hover {
-  color: var(--color-text-strong);
-}
-
-/* Horarios */
-.horario-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.horario-row {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.9375rem;
-  color: var(--color-text);
-}
-
-.horario-row .dia {
-  font-weight: 500;
-  color: var(--color-text-strong);
-}
-
-.horario-pendiente {
-  font-size: 0.875rem;
-  color: var(--color-text);
-  font-style: italic;
+.ubicacion { background: var(--color-bg); }
+.location-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: stretch; gap: clamp(2rem, 5vw, 5rem); }
+.location-copy { display: grid; grid-template-rows: auto auto auto; align-content: center; min-width: 0; }
+.location-heading { padding-bottom: 2rem; }
+.location-row { display: flex; align-items: flex-start; gap: 1rem; border-top: 1px solid var(--color-border); padding-block: 1.5rem; }
+.location-row > .icon { color: var(--color-accent-2); margin-top: .15rem; }
+.location-row > div { min-width: 0; }
+.location-row h3 { font-size: .75rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 500; margin-bottom: .6rem; }
+.location-row address, .location-row p { font-style: normal; font-size: clamp(1.1rem, 1.8vw, 1.5rem); color: var(--color-text-strong); }
+.location-row p span { font-size: 1rem; color: var(--color-text); }
+.ubicacion-maps-link { display: inline-flex; align-items: center; gap: .5rem; color: var(--color-accent-2); margin-top: .5rem; padding-block: .5rem; text-decoration: underline; text-underline-offset: .3em; min-height: 44px; }
+.business-map { height: 440px; position: relative; background: var(--color-surface); border: 1px solid var(--color-border); }
+.map-preview-frame { display: flex; flex-direction: column; height: 100%; }
+.map-preview { display: block; border: 0; width: 100%; flex: 1; min-height: 0; pointer-events: none; }
+.map-preview-frame figcaption { padding: .5rem .75rem; border-top: 1px solid var(--color-border); font-size: .7rem; }
+.map-message { padding: 2rem; max-width: 60ch; }
+.map-loading { position: absolute; z-index: 1; top: .5rem; left: .5rem; padding: .5rem; background: var(--color-bg); font-size: .8rem; pointer-events: none; }
+.map-fallback { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1rem; height: 100%; padding: clamp(1.5rem, 4vw, 3rem); }
+.map-fallback > .icon { width: 2rem; height: 2rem; color: var(--color-accent-2); }
+.map-fallback-name { font-family: Georgia, serif; font-size: 2rem; color: var(--color-text-strong); }
+.map-fallback p { max-width: 28ch; }
+.map-fallback .btn { margin-top: .5rem; }
+@media (max-width: 700px) {
+  .location-layout { grid-template-columns: 1fr; gap: 1rem; }
+  .business-map { height: 340px; }
 }

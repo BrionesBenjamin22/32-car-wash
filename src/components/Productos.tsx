@@ -1,4 +1,5 @@
 import { business } from '../config/business';
+import Icon from './Icon';
 import './Productos.css';
 
 export default function Productos() {
@@ -12,11 +13,10 @@ export default function Productos() {
     >
       <div className="section-inner">
         <div className="productos-card">
-          <span className="productos-icon" aria-hidden="true">🧴</span>
-          <span className="productos-badge">Próximamente</span>
-          <p id="productos-heading" className="productos-anuncio">
+          <span className="productos-badge"><Icon name="bottle" /> Próximamente</span>
+          <h2 id="productos-heading" className="productos-anuncio">
             {business.productos.anuncio}
-          </p>
+          </h2>
         </div>
       </div>
     </section>

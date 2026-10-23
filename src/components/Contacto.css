@@ -1,69 +1,22 @@
-/* ============================================================
-   Contacto.css – CTA final y footer
-   ============================================================ */
-
-.contacto {
-  background: var(--color-surface);
-  position: relative;
-  overflow: hidden;
-}
-
-/* Gradiente decorativo */
-.contacto::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 70% 50% at 50% 110%,
-    rgba(59, 130, 246, 0.12) 0%,
-    transparent 70%
-  );
-  pointer-events: none;
-}
-
-.contacto-inner {
-  text-align: center;
-  position: relative;
-}
-
-.contacto-eyebrow {
-  display: block;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--color-accent-2);
-  margin-bottom: 1rem;
-}
-
-.contacto-heading {
-  font-size: clamp(2rem, 5vw, 3.25rem);
-  font-weight: 800;
-  color: var(--color-text-strong);
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  margin-bottom: 1.5rem;
-}
-
-.contacto-desc {
-  font-size: 1.0625rem;
-  color: var(--color-text);
-  max-width: 42ch;
-  margin-inline: auto;
-  margin-bottom: 2.5rem;
-}
-
-.contacto-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem;
-  justify-content: center;
-  margin-bottom: 0.5rem;
-}
-
-.contacto-actions .btn {
-  min-width: 240px;
-}
+.contacto { background: var(--color-surface); }
+.contact-layout { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(2rem, 7vw, 6rem); align-items: center; }
+.contact-person { min-width: 0; }
+.contacto-eyebrow { display: block; font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--color-accent-2); margin-bottom: 1rem; }
+.contacto-heading { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 700; color: var(--color-text-strong); letter-spacing: -.03em; line-height: 1.1; margin-bottom: 1rem; overflow-wrap: anywhere; }
+.contact-experience { font-family: Georgia, serif; font-size: clamp(1.2rem, 2.5vw, 1.65rem); color: var(--color-text-strong); margin-bottom: 1rem; }
+.contacto-desc { max-width: 38ch; margin-bottom: 1.75rem; }
+.contact-pending-button:disabled { background: var(--color-surface-2); color: var(--color-text); border: 1px solid var(--color-border); cursor: not-allowed; }
+.contact-pending-note { font-size: .8rem; max-width: 38ch; margin-top: .75rem; }
+.contact-channels { min-width: 0; }
+.contact-channels h3 { font-size: .75rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 1rem; }
+.contact-channels li { border-top: 1px solid var(--color-border); }
+.contact-channels li:last-child { border-bottom: 1px solid var(--color-border); }
+.contact-channels a, .contact-channel-pending { display: flex; align-items: center; gap: 1rem; padding-block: 1.15rem; min-height: 56px; color: var(--color-text-strong); }
+.contact-channels a > .icon:first-child, .contact-channel-pending > .icon { color: var(--color-accent-2); }
+.contact-channels a > .icon:last-child, .contact-channel-pending small { margin-left: auto; }
+.contact-channels a:hover { color: var(--color-accent-2); }
+.contact-channel-pending small { font-size: .75rem; color: var(--color-text); }
+@media (max-width: 700px) { .contact-layout { grid-template-columns: 1fr; } }
 
 /* ── Footer ────────────────────────────────────────────────── */
 .footer {

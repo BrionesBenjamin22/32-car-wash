@@ -1,0 +1,9 @@
+.owner { border-top: 1px solid var(--color-border); }
+.owner-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: clamp(2rem, 7vw, 6rem); align-items: center; }
+.owner-portrait img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.owner-copy { max-width: 60ch; }
+.owner-copy p { margin-top: 1.4rem; white-space: pre-line; overflow-wrap: anywhere; }
+.owner-introduction { font-size: 1.25rem; color: var(--color-text-strong); }
+.owner-text-only { grid-template-columns: 1fr; }
+.owner-text-only .owner-copy { max-width: 72ch; border-left: 2px solid var(--color-accent); padding-left: clamp(1.5rem, 5vw, 4rem); }
+@media (max-width: 640px) { .owner-layout { grid-template-columns: 1fr; } .owner-portrait { max-width: 360px; } }
