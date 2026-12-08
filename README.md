@@ -1,47 +1,47 @@
-# Base para una landing page
+# 32 CarWash
 
-Proyecto inicial construido con React, TypeScript, Vite y pnpm. La página muestra un único encabezado neutro para servir como punto de partida de una nueva landing.
+Landing informativa para una marca argentina de productos de limpieza, mantenimiento y detailing automotor. El sitio dirige consultas y compras a la tienda online existente; no procesa pedidos ni pagos.
 
-## Estructura
+## Requisitos y comandos
 
-- `src/App.tsx`: composición mínima de la página.
-- `src/index.css`: estilos globales y diseño adaptable.
-- `src/main.tsx`: punto de entrada de React.
-- `index.html`: idioma, título, metadatos y favicon.
-- `public/favicon.svg`: favicon local neutro.
-- `frontend/README.md`: detalle técnico de la aplicación.
-
-No se incluye backend, API, autenticación, formularios ni servicios.
-
-## Requisitos
-
-- Node.js compatible con la versión de Vite instalada.
-- pnpm.
-
-## Comandos
-
-```sh
-pnpm install
-pnpm dev
-pnpm lint
-pnpm build
-pnpm preview
-```
-
-Vite muestra en la terminal la dirección local del servidor de desarrollo. `pnpm start` también inicia Vite como alias de `pnpm dev`. `pnpm build` genera el sitio estático en `dist/`; `pnpm preview` sirve ese build para revisión local.
+- Node.js compatible con Vite 8 y pnpm.
+- `pnpm install` instala dependencias.
+- `pnpm dev` inicia el entorno local.
+- `pnpm lint` valida el código.
+- `pnpm build` verifica TypeScript, genera los recursos de Vite y prerenderiza la portada.
+- `pnpm preview` sirve la salida estática de `dist/`.
 
 ## Variables de entorno
 
-Esta base no requiere variables de entorno. `.env.example` contiene solo comentarios y no define valores. El archivo `.env` está excluido de Git para uso local; quitar un archivo del árbol actual no elimina su contenido del historial anterior.
+Copiá `.env.example` a `.env` para configurar el build. `VITE_SITE_URL` debe contener el dominio propio confirmado, sin barra final. El dominio todavía está pendiente; mientras no se defina, la página se genera con `noindex,follow`, sin canonical ni sitemap. Para habilitar indexación en producción, configurá `VITE_SITE_URL` y `VERCEL_ENV=production` o `VITE_PUBLICATION_ENV=production`. En un preview de Vercel se usa `VERCEL_URL` como origen absoluto para la imagen social, pero se conserva `noindex`.
 
-## Personalización
+El enlace comercial provisional de Tiendanube y el perfil de Instagram se centralizan en `src/data.ts`. Los envíos nacionales se comunican sin publicar costos, transportistas, plazos ni otras condiciones pendientes de validación.
 
-1. Reemplazá el contenido de `src/App.tsx` con las secciones y componentes de tu landing.
-2. Ajustá `src/index.css` para definir tipografía, colores, espaciado y comportamiento responsive.
-3. Actualizá el idioma, el título, la descripción y los metadatos en `index.html`.
-4. Agregá imágenes, íconos y otros recursos propios en `public/` o dentro de `src/` según cómo se importen.
-5. Mantené el contenido accesible con HTML semántico, foco visible y contraste suficiente.
+## Estructura
 
-## Despliegue en Vercel
+- `src/App.tsx`: secciones, estados de filtros, menú, fichas de producto y revelado progresivo.
+- `src/data.ts`: catálogo tipado, categorías, enlaces, nombre y descripción institucional.
+- `src/index.css`: variables visuales, diseño responsive, foco accesible y movimiento reducido.
+- `src/main.tsx`: hidratación de la portada prerenderizada.
+- `scripts/prerender.mjs`: HTML estático, metadatos por entorno, datos estructurados de producción, `robots.txt` y `sitemap.xml`.
+- `public/images/`: imágenes WebP locales extraídas de la referencia V5 Axion.
+- `public/favicon.svg` y `public/social-card.svg`: recursos de marca.
+- `tests/verify-ui.mjs`: prueba de navegador del flujo de la portada y validación SEO.
+- `frontend/README.md`: documentación detallada de vistas, contratos, permisos, validaciones y comportamiento.
 
-Importá el repositorio en Vercel y usá el preset Vite con la raíz del repositorio. Configurá el comando de build como `pnpm build` y el directorio de salida como `dist`. Vercel documenta el soporte para proyectos Vite en [Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite). La aplicación usa la detección nativa de Vercel y no requiere configuración adicional de rutas.
+## Verificación de navegador
+
+Con un runtime local de Playwright y Chromium/Chrome, ejecutá:
+
+```powershell
+$env:PLAYWRIGHT_MODULE = 'ruta absoluta a playwright-core/index.mjs'
+$env:CHROMIUM_PATH = 'ruta absoluta a chrome.exe'
+$env:TEST_BASE_URL = 'http://127.0.0.1:4173'
+node tests/verify-ui.mjs
+```
+
+Para revisar metadatos después de un build preview, ejecutá `node tests/verify-ui.mjs` con `SEO_ONLY=true` y `EXPECT_INDEXABLE=false`. Para producción de prueba, usá un dominio reservado de pruebas como `https://example.test`, habilitá el entorno de producción y configurá `EXPECT_INDEXABLE=true`. No uses valores de prueba en el despliegue real. Las capturas se guardan en `tests/artifacts/`.
+
+## Despliegue
+
+La salida es estática y compatible con Vercel, Docker o un servidor web con proxy reverso. Para publicar, confirmá el dominio, las URLs definitivas, el contenido comercial y las condiciones logísticas; después, configurá el dominio en `VITE_SITE_URL`. No hay backend ni persistencia.
