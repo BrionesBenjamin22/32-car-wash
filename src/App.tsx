@@ -1,5 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
-import { categories, links, products, type Category, type Product } from './data'
+import { useEffect, useState } from 'react'
+import { links } from './data'
+import { catalogSnapshot, catalogCategories, catalogSnapshotCheckedLabel } from './catalog/snapshot'
+import { CatalogCarousel } from './components/CatalogCarousel'
+import { ResultsComparator } from './components/ResultsComparator'
+import './components/landing-sections.css'
 
 function Arrow() {
   return <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
@@ -48,29 +52,8 @@ function Header() {
   </header>
 }
 
-function ProductDialog({ product, onClose }: { product: Product | null; onClose: () => void }) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) return
-    if (product && !dialog.open) dialog.showModal()
-    if (!product && dialog.open) dialog.close()
-  }, [product])
-  return <dialog ref={dialogRef} className="product-dialog" aria-labelledby="dialog-title" onClose={onClose} onClick={event => {
-    if (event.target === dialogRef.current) dialogRef.current?.close()
-  }}>
-    {product && <>
-      <div className="dialog-head"><span className="eyebrow">{product.category} / 32 CarWash</span><button className="dialog-close" type="button" aria-label="Cerrar ficha del producto" onClick={() => dialogRef.current?.close()}>×</button></div>
-      <div className="dialog-content"><div className="dialog-media"><img src={product.image} alt={product.imageAlt} width="640" height="640" /></div><div className="dialog-copy"><h2 id="dialog-title">{product.name}</h2><p>{product.description}</p><p className="dialog-note">Consultá precio, disponibilidad e información del producto en la tienda online.</p><a className="btn light full" href={links.shop}>Ver tienda online <Arrow /></a></div></div>
-    </>}
-  </dialog>
-}
-
 function App() {
-  const [category, setCategory] = useState<Category>('Todos')
-  const [selected, setSelected] = useState<Product | null>(null)
   useReveals()
-  const visibleProducts = products.filter(product => category === 'Todos' || product.category === category)
 
   return <>
     <a className="skip-link" href="#contenido">Saltar al contenido</a>
@@ -95,39 +78,47 @@ function App() {
 
       <section className="section wrap" id="productos" aria-labelledby="products-title">
         <div className="section-heading"><div><p className="eyebrow"><span className="dot" /> 01 / La línea</p><h2 id="products-title">Productos para<br />cada detalle.</h2></div><p>Conocé los productos de marca propia y accesorios complementarios de 32 CarWash.</p></div>
-        <div className="filters" role="group" aria-label="Filtrar productos por categoría">{categories.map(item => <button key={item} type="button" className="filter" aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
-        <p className="sr-only" aria-live="polite" aria-atomic="true">{visibleProducts.length} {visibleProducts.length === 1 ? 'producto' : 'productos'}</p>
-        <div className="catalog">{visibleProducts.map(product => <article className="product-card" key={product.id}>
-          <button className="product-image" type="button" aria-label={`Ver detalles de ${product.name}`} onClick={() => setSelected(product)}><img src={product.image} alt={product.imageAlt} width="640" height="640" loading="lazy" /></button>
-          <div className="product-body"><span className="eyebrow">{product.subtitle}</span><h3>{product.name}</h3><button type="button" className="product-detail" onClick={() => setSelected(product)}>Conocer producto <Arrow /></button></div>
-        </article>)}</div>
+        <CatalogCarousel products={catalogSnapshot} categories={catalogCategories} />
       </section>
 
-      <section className="editorial" id="cuidado" aria-labelledby="care-title"><div className="wrap section"><div className="section-heading"><div><p className="eyebrow"><span className="dot" /> 02 / Cuidado automotor</p><h2 id="care-title">Tu rutina,<br />a tu manera.</h2></div><p>Una selección para el lavado y el cuidado exterior, con accesorios para completar tu rutina.</p></div>
+      <section className="benefits wrap" aria-labelledby="benefits-title">
+        <div><p className="eyebrow"><span className="dot" /> 02 / Por qué elegir 32</p><h2 id="benefits-title">Cuidar tu auto,<br /><em>a tu manera.</em></h2></div>
+        <div className="benefit-grid">
+          <article><span className="benefit-number">01</span><h3>Una marca argentina</h3><p>Productos de limpieza, mantenimiento y detailing pensados para acompañar el cuidado de tu vehículo.</p></article>
+          <article><span className="benefit-number">02</span><h3>Opciones para cada rutina</h3><p>Encontrá productos de marca propia y accesorios complementarios en un mismo catálogo.</p></article>
+          <article><span className="benefit-number">03</span><h3>Comprá en la tienda oficial</h3><p>Consultá allí los precios, las variantes y las condiciones de envío actualizadas.</p><a className="feature-link" href={links.shop}>Visitar la tienda <Arrow /></a></article>
+        </div>
+      </section>
+
+      <section className="editorial" id="cuidado" aria-labelledby="care-title"><div className="wrap section"><div className="section-heading"><div><p className="eyebrow"><span className="dot" /> 03 / Cuidado automotor</p><h2 id="care-title">Tu rutina,<br />a tu manera.</h2></div><p>Una selección para el lavado y el cuidado exterior, con accesorios para completar tu rutina.</p></div>
         <div className="feature-grid"><a href="#productos" className="feature shampoo-feature" data-reveal><div className="feature-media"><img src="/images/shampoo-detail.webp" alt="Shampoo 32 CarWash junto a la carrocería de un auto con espuma" width="862" height="1024" loading="lazy" /></div><div className="feature-body"><span className="eyebrow">Lavado exterior</span><h3>Empezá por una buena limpieza.</h3><span className="feature-link">Explorar productos <Arrow /></span></div></a>
           <a href="#productos" className="feature gel-feature" data-reveal><div className="feature-media"><img src="/images/gel-detail.webp" alt="Gel revividor 32 CarWash junto a una rueda" width="862" height="1024" loading="lazy" /></div><div className="feature-body"><span className="eyebrow">Cuidado exterior</span><h3>Cuidá cada detalle del camino.</h3><span className="feature-link">Explorar productos <Arrow /></span></div></a></div>
       </div></section>
 
+      <ResultsComparator />
+
       <section id="nosotros" className="brand wrap" aria-labelledby="brand-title">
         <figure className="brand-media"><picture className="brand-media-picture"><source media="(max-width: 700px)" srcSet="/images/nosotros-wide.webp" /><img src="/images/nosotros-square.webp" alt="Shampoo y gel revividor 32 CarWash en un área de lavado con espuma" width="1440" height="1440" loading="lazy" /></picture><figcaption className="eyebrow">32 CarWash / Pasión por el detalle</figcaption></figure>
-        <div className="brand-content"><div data-reveal><p className="eyebrow"><span className="dot" /> 03 / Somos 32 CarWash</p><h2 id="brand-title">El detailing profesional, a tu alcance.</h2></div>
+        <div className="brand-content"><div data-reveal><p className="eyebrow"><span className="dot" /> 05 / Somos 32 CarWash</p><h2 id="brand-title">El detailing profesional, a tu alcance.</h2></div>
           <article className="brand-step" data-reveal><span className="eyebrow">01 / Nuestra identidad</span><h3>El cuidado como filosofía.</h3><p>Somos una marca argentina enfocada en productos de limpieza, mantenimiento y detailing automotor.</p></article>
           <article className="brand-step" data-reveal><span className="eyebrow">02 / Nuestra propuesta</span><h3>Productos y accesorios para tu vehículo.</h3><p>Reunimos productos de marca propia y accesorios complementarios para el cuidado automotor.</p></article>
           <article className="brand-step" data-reveal><span className="eyebrow">03 / Cada detalle</span><h3>Elegí cómo cuidar tu auto.</h3><p>Conocé la línea y consultá la información de cada producto en nuestra tienda online.</p><a className="btn light" href="#productos">Conocé la línea <Arrow /></a></article>
         </div>
       </section>
 
-      <section className="faq wrap" id="ayuda" aria-labelledby="faq-title"><div><p className="eyebrow"><span className="dot" /> 04 / Información útil</p><h2 id="faq-title">¿Tenés dudas?</h2><p className="faq-intro">Información para conocer la marca y sus productos.</p></div><div className="faq-list">
-        <details><summary>¿Qué productos ofrece 32 CarWash?</summary><p>Productos de limpieza y mantenimiento automotor de marca propia y accesorios complementarios.</p></details>
-        <details><summary>¿Dónde puedo consultar precios y disponibilidad?</summary><p>Visitá la tienda online para consultar la información comercial actualizada de cada producto.</p></details>
-        <details><summary>¿Realizan envíos?</summary><p>Envíos a todo el país. Consultá en la tienda online las condiciones disponibles para tu localidad.</p></details>
+      <section className="faq wrap" id="ayuda" aria-labelledby="faq-title"><div><p className="eyebrow"><span className="dot" /> 06 / Información útil</p><h2 id="faq-title">¿Tenés dudas?</h2><p className="faq-intro">Información para conocer la marca y sus productos.</p></div><div className="faq-list">
+        <details><summary>¿Cómo elijo el producto que necesito?</summary><p>Revisá la descripción y el uso indicado en la ficha de cada producto en la tienda. Si necesitás orientación, consultá por los canales oficiales de 32 CarWash.</p></details>
+        <details><summary>¿Cómo se aplican los productos?</summary><p>Seguí las instrucciones del envase y las indicaciones específicas que figuran en la ficha de cada producto.</p></details>
+        <details><summary>¿Qué cuidados debo tener al usarlos?</summary><p>Leé y seguí las precauciones del envase del producto antes de cada uso.</p></details>
+        <details><summary>¿Hay combos disponibles?</summary><p>Sí. La tienda publica el Combo exterior a $39.990 con envío gratis, revisado el {catalogSnapshotCheckedLabel}. Incluye shampoo, gel revividor, aplicador, manopla y paño de microfibra. Confirmá precio y condiciones vigentes en la ficha de la tienda.</p></details>
+        <details><summary>¿Dónde consulto los precios y las variantes?</summary><p>Los precios del catálogo son una referencia revisada el {catalogSnapshotCheckedLabel} y pueden cambiar. Confirmá el precio, las variantes y la disponibilidad en la ficha de la tienda online.</p></details>
+        <details><summary>¿Realizan envíos?</summary><p>Realizan envíos a todo el país. Consultá en la tienda online las condiciones, costos y plazos para tu localidad.</p></details>
         <details><summary>¿Dónde puedo conocer más sobre la marca?</summary><p>Encontranos en Instagram: <a href={links.instagram}>@32carwash</a>.</p></details>
       </div></section>
 
-      <section className="closing" aria-labelledby="closing-title"><div className="wrap closing-inner"><p className="eyebrow"><span className="dot" /> Porque cada detalle cuenta.</p><h2 id="closing-title">Cuidá lo que<br />te mueve.</h2><a className="btn light" href={links.shop}>Ir a la tienda online <Arrow /></a><span className="outline-word" aria-hidden="true">32 CARWASH</span></div></section>
+      <section className="closing" aria-labelledby="closing-title"><div className="wrap closing-inner"><p className="eyebrow"><span className="dot" /> Porque cada detalle cuenta.</p><h2 id="closing-title">Cuidá lo que<br />te mueve.</h2><a className="btn light closing-cta" href={links.shop}>Comprar en la tienda <Arrow /></a><span className="outline-word" aria-hidden="true">32 CARWASH</span></div></section>
     </main>
     <footer className="wrap foot"><a href="#inicio" className="footer-brand">32 CarWash</a><div className="foot-links"><a href="#productos">Productos</a><a href="#nosotros">Nosotros</a><a href={links.instagram}>Instagram <Arrow /></a><a href={links.shop}>Tienda online <Arrow /></a></div><span>Argentina</span></footer>
-    <ProductDialog product={selected} onClose={() => setSelected(null)} />
   </>
 }
 

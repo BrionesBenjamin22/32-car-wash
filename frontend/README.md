@@ -1,59 +1,43 @@
 # Frontend 32 CarWash
 
-Landing estática, informativa y comercial construida con React 19, TypeScript y Vite. La portada enlaza con la tienda de Tiendanube y el Instagram confirmados. No hay API, servicios de backend, autenticación, compras ni persistencia en este proyecto.
+Landing comercial e institucional hecha con React, TypeScript y Vite. La tienda externa realiza las compras y confirma los precios vigentes. La portada no hace llamadas de catálogo en runtime.
 
-## Vistas y componentes
+## Vistas y módulos
 
-- `src/App.tsx` compone encabezado, portada, catálogo, cuidado automotor, Nosotros, ayuda, cierre de marca y pie de página.
-- El catálogo presenta cinco referencias tipadas. Los botones de categoría filtran la cuadrícula y anuncian el número de resultados a lectores de pantalla.
-- Las fichas de producto usan el elemento nativo `dialog`; aceptan Escape y devuelven foco al botón que las abrió.
-- El menú móvil mejora la navegación cuando JavaScript está activo. Sin JavaScript, los enlaces móviles permanecen visibles.
-- La sección Nosotros mantiene la imagen fija durante el desplazamiento en escritorio, apila contenido en móvil y revela sus etapas con `IntersectionObserver`.
-- Las preguntas frecuentes usan `details` y `summary`, disponibles sin JavaScript.
-- `src/data.ts` contiene tipos, categorías, productos, enlaces y descripción institucional.
+- `src/App.tsx`: portada, catálogo, beneficios, cuidado automotor, resultados, Nosotros, preguntas frecuentes y cierre.
+- `src/catalog/snapshot.ts`: seis fichas públicas verificadas manualmente el 8 de diciembre de 2026; incluye precios observados, descripción, categorías editoriales, fotos de producto y enlaces canónicos de Tiendanube. `catalogSnapshotSource` registra la página del catálogo.
+- `src/catalog/types.ts`: tipos del snapshot y de la integración futura.
+- `src/catalog/service.ts` y `useCatalog.ts`: cliente, validación, estados y reintento para la futura API; no están importados por `App` ni llamados al navegar.
+- `src/components/CatalogCarousel.tsx`: filtro editorial Combos, Accesorios, Lavado y Neumáticos; carrusel de tres tarjetas en escritorio, dos en tablet y una en móvil. Soporta mouse, tacto, teclas y movimiento reducido. Cada producto lleva a su ficha.
+- `src/components/ResultsComparator.tsx`: presenta las dos fotos del mismo neumático con etiquetas Antes y Después. Se muestran juntas en escritorio y apiladas en pantallas móviles; no necesita JavaScript ni control deslizante.
+- `src/components/landing-sections.css`: estilos localizados de las secciones nuevas.
+- `src/data.ts`: enlaces comerciales centrales.
 
-## Contratos, permisos y validaciones
+## Precios y fuente
 
-El único contrato de contenido es `Product` en `src/data.ts`: identificador, nombre, categoría, subtítulo, descripción e imagen con texto alternativo. Los productos y filtros se renderizan desde este catálogo local, sin llamadas de red.
+La landing presenta los importes publicados en la tienda al momento de revisar el snapshot. Se informan como referencia con fecha y la FAQ pide confirmar el valor, stock, variantes y envío en cada ficha. No se afirma sincronización automática. Las fotos de catálogo están guardadas localmente en WebP bajo `public/images/catalog/`; `imageSourceUrls` conserva el origen público de CDN por producto. Antes/después usa `public/images/comparador-antes.webp` y `comparador-despues.webp`.
 
-El sitio no solicita datos de usuario ni ejecuta operaciones comerciales. Los enlaces a la tienda y a Instagram son navegación externa. No existe control de roles porque no hay funcionalidades privadas. Los textos de catálogo evitan declarar precios, stock, calificaciones, local comercial, formulación propia, instrucciones técnicas o prestaciones no confirmadas.
+Productos capturados: Combo exterior ($39.990, envío gratis), Shampoo para Autos 500 ml ($8.990), Aplicador para gel Laffite ($2.390), Guante manopla Laffite ($6.390), Microfibra 60x40 Laffite ($5.590) y Gel Revividor de Neumáticos 500 ml + aplicador de regalo ($14.990). Valores en ARS con formato local.
 
-## Accesibilidad y UX
+## Permisos, validación y accesibilidad
 
-La franja superior muestra «Envío gratis» sin botón de pausa; respeta movimiento reducido y pausa al pasar el cursor.
+La página es pública, no solicita datos personales ni procesa pagos. Los botones de compra enlazan a Tiendanube. El snapshot es contenido local con enlaces HTTPS explícitos, sin roles ni secretos.
 
-- Un H1, landmarks semánticos y enlace para saltar al contenido.
-- Navegación por teclado y foco visible; botones y controles táctiles con tamaño mínimo cercano a 44 px.
-- Texto alternativo descriptivo para fotografía de producto y marca.
-- Categorías con estado `aria-pressed`, contador de resultados con `aria-live` y diálogo identificado por título.
-- Contenido disponible sin JavaScript; soporte de `prefers-reduced-motion`.
-- Diseño responsive a partir de 320 px, con menú navegable y ausencia esperada de scroll horizontal.
+El filtro anuncia selección con `aria-pressed`; el carrusel ofrece foco y flechas, Inicio y Fin. El comparador usa `figure`, `figcaption` y textos alternativos descriptivos, y su contenido está en el HTML prerenderizado. FAQ usa `details/summary`, se conserva el enlace para saltar al contenido y se respetan movimiento reducido y foco visible.
 
-## Recursos visuales
+## Integración futura con backend
 
-- El hero usa packshots locales transparentes en WebP: `/images/shampoo-hero.webp` y `/images/gel-hero.webp`. Los fondos se retiraron con image_gen; se conservaron el encuadre completo, las formas, los colores y las etiquetas. Las imágenes se recortaron a su alfa visible y se optimizaron para descarga rápida.
-- La foto de Nosotros usa `/images/nosotros-square.webp` en escritorio y `/images/nosotros-wide.webp` hasta 700 px mediante `<picture>`. Ambas muestran los dos productos en el mismo contexto de lavado. Se generaron desde los originales PNG aprobados y se convirtieron a WebP responsive.
-- Fuentes en Google Drive: [packshot shampoo](https://drive.google.com/file/d/1zVHBweIHhJmy8HiNYGCRUGW6RXLb3WKz/view), [packshot gel y aplicador](https://drive.google.com/file/d/1pQsMCnkeCKl_W8xmPW9HMxUw8BQ92faR/view), [foto cuadrada de Nosotros](https://drive.google.com/file/d/1shzkYvoiN-tvxKMAeZHDMpDtgaXDpvaI/view), [foto horizontal de Nosotros](https://drive.google.com/file/d/1zVnj14wmsSkmgnLstp1-aagfu9sOCGPk/view).
-- La sección Cuidado automotor mantiene `shampoo-detail.webp` y `gel-detail.webp`. Cada foto se muestra completa en un bloque con su propia proporción y `object-fit: contain`; el título y la acción ocupan una franja opaca separada debajo para no cubrir los productos.
-- Los recursos visuales se sirven desde el proyecto; no hay imágenes remotas en tiempo de ejecución. Las imágenes fuera del hero usan carga diferida.
-## SEO, prerender e infraestructura
+La API de lectura está organizada en `api/v1/` y `backend/src/catalog/`. El contrato del frontend está en `types.ts`; `service.ts` valida la respuesta y `useCatalog.ts` administraría carga y fallos. Ninguno forma parte del flujo actual. Al activar sincronización, reemplazar el snapshot por este hook, cargar credenciales solo en el servidor y mantener enlaces/filtros y presentación accesibles.
 
-`pnpm build` ejecuta TypeScript, Vite y `scripts/prerender.mjs`. El build renderiza React en HTML para que contenido, títulos y FAQ estén en la respuesta inicial, y luego hidrata con `hydrateRoot`.
-
-En preview el documento agrega `noindex,follow` y permite el rastreo necesario para que el robot lea esa instrucción. Sin un origen público absoluto se omiten las URLs de Open Graph/Twitter para imagen social. Si Vercel entrega `VERCEL_URL`, se usa como origen para ese recurso. Canonical, sitemap y `Organization`/`WebSite` JSON-LD solo se generan cuando producción tiene `VITE_SITE_URL` configurado. El sitemap incluye únicamente `/`.
-
-Configurá `.env.example` en el proveedor con el dominio propio confirmado. El enlace Tiendanube provisional en `src/data.ts` sirve para revisar el flujo; el dominio oficial y los enlaces comerciales definitivos siguen pendientes antes de publicar.
-
-## Comandos y prueba de interfaz
+## Pruebas
 
 Desde la raíz:
 
 ```sh
-pnpm dev
 pnpm lint
 pnpm build
-pnpm preview
-node tests/verify-ui.mjs
+pnpm test:backend
+node tests/verify-catalog.mjs
 ```
 
-La prueba de navegador usa Playwright con Chromium/Chrome disponible localmente; sus rutas pueden configurarse mediante `PLAYWRIGHT_MODULE`, `CHROMIUM_PATH` y `TEST_BASE_URL`. Comprueba el flujo de navegación, filtros, fichas, FAQ, foco, vistas móviles y de escritorio, contenido prerenderizado sin JavaScript, movimiento reducido y recursos. También puede ejecutarse en modo `SEO_ONLY=true` tras cada build. Las capturas quedan en `tests/artifacts/`.
+Playwright verifica los seis nombres/precios/enlaces, ausencia de requests a `/api/v1/catalog`, filtro Combos, carrusel teclado, FAQ, CTA, imágenes, vistas 390/768/1440 px y la portada prerenderizada sin JavaScript. Las capturas se guardan en `tests/artifacts/`. Configurá `PLAYWRIGHT_MODULE`, `CHROMIUM_PATH`, `TEST_BASE_URL` y `TEST_PREVIEW_URL` según la instalación local.
