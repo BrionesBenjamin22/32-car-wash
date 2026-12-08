@@ -1,32 +1,39 @@
-# Frontend de 32 Car Wash
+﻿# Frontend
 
-El código está en `src/`; esta carpeta contiene documentación, no otra aplicación.
+Aplicación cliente mínima con React, TypeScript y Vite. Esta carpeta documenta el frontend; el código ejecutable está en `src/` y la configuración de Vite y TypeScript está en la raíz del repositorio.
 
-## Vistas y responsabilidades
+## Vistas y composición
 
-- `App`: composición y MotionConfig con reducedMotion user. El contenido es visible desde el inicio; solo hay desplazamientos breves de entrada.
-- `Navbar`: enlaces condicionales, menú móvil con hamburguesa/cierre SVG, Escape y devolución de foco. Los enlaces cerrados no reciben foco.
-- `Hero`: fotografía del local optimizada, precio y dirección; Ver servicio es un enlace textual con scroll suave y foco en el destino. Respeta movimiento reducido.
-- `Servicio`: lista numerada de todos los ítems acordados y precio centralizado.
-- `Resultados`: validación de trabajos y carrusel independiente `WorkCarousel`, perspectiva CSS, teclado y gestos.
-- `Owner`: presentación opcional, composición con retrato o solo texto.
-- `Productos`: anuncio Próximamente como última sección, antes del footer.
-- `Ubicacion`: título, horario y dirección en tres filas a la izquierda; mapa a la derecha y composición apilada hasta 700 px. URL y coordenadas verificadas del enlace del local en business.ts, IntersectionObserver con limpieza y carga diferida de BusinessMap. Sin clave y con coordenadas se muestra MapPreview, una vista real incrustada de Google Maps con carga diferida; sin coordenadas se mantiene el acceso externo.
-- `MapPreview`: iframe pasivo sin clave, sin capturar foco/scroll, atribuciones visibles y aviso para usar Cómo llegar; usa solo coordenadas verificadas.
-- `BusinessMap`: APIProvider, mapa cooperativo, marcador con/sin mapId, errores de carga y autenticación, timeout.
-- `Contacto`: nombre y experiencia desde contact.json, cuatro canales con íconos y estados pendientes o enlaces validados, CTA Consultar disponibilidad deshabilitado hasta configurar WhatsApp. Mantiene medición y agrega facebook_click/email_click. Exporta Footer para ubicarlo fuera de main y después de Productos.
-- `Icon`: SVG locales tipados, decorativos y accesibles mediante las etiquetas de texto que acompañan. No incorpora dependencias.
+- `src/App.tsx`: pantalla neutra con un encabezado principal y un landmark `main`.
+- `src/main.tsx`: montaje de React en el elemento `#root`.
+- `src/index.css`: reset pequeño, tipografía de sistema y layout responsive.
+- `index.html`: idioma español, viewport, título, descripción y color de tema.
+- `public/favicon.svg`: ícono local sin dependencias remotas.
 
-## Contratos, hooks y validaciones
+No se agregan rutas, hooks, servicios, APIs, autenticación ni formularios. La pantalla inicial contiene el texto «Proyecto preparado para tu próxima landing».
 
-`src/config/business.ts` define BusinessConfig, OwnerProfile, MapLocation, BusinessImage, BeforeAfterWork y WorkCategory. El par es una tupla readonly con antes y después. El validador del catálogo se comparte entre sección y navegación, y descarta ids duplicados, categorías inválidas, pares incompletos, alt vacío y archivos ausentes. Los validadores de URL y coordenadas están separados de la vista. Las cadenas se escapan con React; no se inyecta HTML.
+## Contratos y validaciones
 
-No hacen falta services de red ni hooks globales nuevos: los datos son estáticos y el SDK externo está encapsulado en BusinessMap. Los estados del menú, gestos y errores pertenecen al componente que los necesita. useReducedMotion adapta profundidad, secciones y menú. No hay formularios, roles ni permisos autenticados.
+No hay contratos de datos ni validaciones de negocio en esta base. La interfaz se renderiza localmente y no envía ni persiste datos.
 
-## Accesibilidad y rendimiento
+## Desarrollo y verificación
 
-Salto al contenido, landmarks, títulos asociados, foco visible, botones táctiles de al menos 44 px, tarjetas inactivas inert, posición anunciada y ausencia de autoplay. Dimensiones/proporciones de imágenes reservadas, lazy loading salvo portada, fotografía optimizada y mapa en chunk independiente cercano al viewport. CSS por componente y tokens existentes. Sin nuevas librerías de UI, fuentes ni animación.
+Desde la raíz del repositorio:
 
-La configuración podría sustituirse por un servicio de contenido conservando los contratos. Git permite versionar los cambios actuales; no existe historial de entidades ni base de datos. Ver el README raíz para cargar contenido y ejecutar las verificaciones.
+```sh
+pnpm install
+pnpm dev
+pnpm lint
+pnpm build
+pnpm preview
+```
 
-Los contratos ContactConfig y sus validaciones están en src/config/contact.ts. src/config/contact.json contiene person.name, person.experience y channels.instagram/whatsapp/facebook/email; business.ts expone los valores conservando compatibilidad con el resto de la página. No hay destinos ficticios en producción. Las pruebas de UI incluyen contactos pendientes, configurados e inválidos mediante fixtures fuera del build publicado.
+El build de producción se genera en `dist/`. Para revisar el diseño, probá anchos móviles y de escritorio y verificá que el contenido no genere desplazamiento horizontal.
+
+## Personalización
+
+Componé vistas y componentes en `src/`, agregá estilos en CSS y guardá recursos locales en `public/` o importalos desde `src/`. Actualizá el título y la descripción en `index.html`. Las fuentes remotas no forman parte de la plantilla; se usa la pila de fuentes del sistema.
+
+## Despliegue
+
+En Vercel, seleccioná el preset Vite, usá la raíz del repositorio, `pnpm build` como comando de build y `dist` como directorio de salida. La detección nativa del preset resuelve las rutas de esta aplicación sin configuración adicional. Consultá la [documentación de Vite en Vercel](https://vercel.com/docs/frameworks/frontend/vite).
