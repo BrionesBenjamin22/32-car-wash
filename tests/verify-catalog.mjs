@@ -127,18 +127,44 @@ try {
     await page.getByRole('button', { name: 'Combos' }).click()
     assert.equal(await cards.count(), 1)
     assert.equal(await cards.first().locator('h3').innerText(), 'Combo exterior')
+    await page.locator('.carousel-controls').waitFor({ state: 'hidden' })
+    assert.equal(await page.getByRole('status').innerText(), '1 producto')
+
+    for (const [action, category, productIndex] of [
+      ['Ver productos de lavado', 'Lavado', 1],
+      ['Ver productos para neumáticos', 'Neumáticos', 5],
+    ]) {
+      const shortcut = page.getByRole('link', { name: action })
+      assert.equal(await shortcut.getAttribute('href'), '#productos')
+      await shortcut.click()
+      assert.equal(new URL(page.url()).hash, '#productos')
+      assert.equal(await page.getByRole('button', { name: category }).getAttribute('aria-pressed'), 'true')
+      assert.equal(await cards.count(), 1)
+      assert.equal(await cards.first().locator('h3').innerText(), expectedProducts[productIndex][0])
+    }
+
+    await page.getByRole('button', { name: 'Accesorios' }).click()
+    await page.locator('.carousel-controls').waitFor({ state: width > 900 ? 'hidden' : 'visible' })
     await page.getByRole('button', { name: 'Todos' }).click()
     assert.equal(await cards.count(), 6)
+    await page.locator('.carousel-controls').waitFor({ state: 'visible' })
+    const previous = page.getByRole('button', { name: 'Anterior' })
+    const next = page.getByRole('button', { name: 'Siguiente' })
+    await page.waitForFunction(() => document.querySelector('.carousel-control')?.disabled)
+    assert.equal(await previous.isDisabled(), true)
+    await next.click()
+    await page.waitForFunction(() => document.querySelector('.catalog-viewport')?.scrollLeft > 0)
 
     await viewport.focus()
     await page.keyboard.press('End')
-    await page.waitForFunction(() => document.querySelector('.catalog-viewport')?.scrollLeft > 0)
+    await page.waitForFunction(() => document.querySelector('.carousel-control:last-child')?.disabled)
+    assert.equal(await next.isDisabled(), true)
     await page.keyboard.press('Home')
     await page.waitForFunction(() => document.querySelector('.catalog-viewport')?.scrollLeft === 0)
 
     const pair = page.locator('.comparison-pair')
     assert.equal(await pair.locator('figure').count(), 2)
-    assert.deepEqual(await pair.locator('figcaption').allInnerTexts(), ['ANTES', 'DESPUÉS'])
+    assert.deepEqual(await pair.locator('figcaption').allInnerTexts(), ['Antes', 'Después'])
     assert.equal(await page.locator('.comparison input, input[type="range"]').count(), 0, 'no hay control deslizante')
     await pair.scrollIntoViewIfNeeded()
     await page.waitForFunction(() => [...document.querySelectorAll('.comparison-photo img')].every(image => image.complete && image.naturalWidth === 1080))
@@ -152,11 +178,16 @@ try {
     assert.equal(await buyLinks.count(), 6)
     await page.getByRole('link', { name: 'Comprar en la tienda' }).scrollIntoViewIfNeeded()
     assert.equal(await page.getByRole('link', { name: 'Comprar en la tienda' }).getAttribute('href'), 'https://tiendadefelipekaisser.mitiendanube.com/')
-    for (const reveal of await page.locator('[data-reveal]').all()) {
-      await reveal.scrollIntoViewIfNeeded()
-      await page.waitForFunction(node => node.classList.contains('is-visible'), await reveal.elementHandle())
+    const benefits = page.locator('.benefit-list article')
+    assert.equal(await benefits.count(), 3)
+    const benefitTops = await benefits.evaluateAll(items => items.map(item => item.getBoundingClientRect().top))
+    assert.ok(benefitTops[0] < benefitTops[1] && benefitTops[1] < benefitTops[2], 'beneficios apilados')
+    const footer = page.getByRole('contentinfo')
+    assert.equal(await footer.getByRole('link', { name: 'Instagram' }).getAttribute('href'), 'https://www.instagram.com/32carwash/')
+    for (const name of ['TikTok', 'Facebook']) {
+      assert.equal(await footer.getByRole('link', { name }).count(), 0)
+      assert.equal(await footer.getByRole('listitem').filter({ hasText: name }).locator('svg').count(), 1)
     }
-    assert.equal(await page.locator('[data-reveal]:not(.is-visible)').count(), 0, 'todas las secciones reveal aparecen al recorrer la página')
     await page.locator('.product-detail').first().evaluate(node => {
       if (node.getAttribute('target') !== '_blank' || !node.getAttribute('href')?.startsWith('https://tiendadefelipekaisser.mitiendanube.com/productos/')) throw new Error('El CTA del catálogo debe enlazar a una ficha HTTPS de Tiendanube')
     })
@@ -171,7 +202,7 @@ try {
   await noJsPage.goto(preview, { waitUntil: 'networkidle' })
   assert.equal(await noJsPage.locator('h1').count(), 1, 'home prerenderizada disponible sin JavaScript')
   assert.equal(await noJsPage.locator('.product-card').count(), 6, 'catálogo completo prerenderizado sin JavaScript')
-  assert.deepEqual(await noJsPage.locator('.comparison-pair figcaption').allInnerTexts(), ['ANTES', 'DESPUÉS'])
+  assert.deepEqual(await noJsPage.locator('.comparison-pair figcaption').allInnerTexts(), ['Antes', 'Después'])
   assert.equal(await noJsPage.locator('.comparison input, input[type="range"]').count(), 0)
   await noJsPage.locator('.comparison-pair').scrollIntoViewIfNeeded()
   await noJsPage.waitForFunction(() => [...document.querySelectorAll('.comparison-photo img')].every(image => image.complete && image.naturalWidth === 1080))
@@ -180,7 +211,7 @@ try {
   await noJsPage.close()
 
   assert.deepEqual(failures, [], 'la consola y la aplicación no registran errores')
-  console.log('PASS: landing híbrida, catálogo/filtros/carrusel, menú naranja accesible, reveals por scroll, comparador, FAQ, CTAs Tiendanube y prerender sin JS en 390/768/1440 px; sin errores de consola')
+  console.log('PASS: catálogo, atajos por categoría, carrusel, beneficios, redes, menú, comparador, FAQ y Tiendanube en 390/768/1440 px; prerender sin JS; sin errores de consola')
 } finally {
   await browser?.close()
   for (const server of servers) server.kill()

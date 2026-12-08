@@ -1,10 +1,11 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import svgr from 'vite-plugin-svgr'
 import catalogController from './backend/src/catalog/controller.js'
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), {
+  plugins: [react(), svgr(), {
     name: 'catalog-api-dev',
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
