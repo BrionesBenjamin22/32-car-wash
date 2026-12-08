@@ -31,18 +31,15 @@ function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
   return <header className="header">
-    <div className="shipping-marquee">
-      <span className="sr-only">Envío gratis</span>
-      <div className="shipping-track" aria-hidden="true">{Array.from({ length: 4 }, (_, index) => <span key={index}>Envío gratis <span className="shipping-separator">/</span></span>)}</div>
-    </div>
+    <div className="shipping-marquee"><span>Envío gratis en Combo exterior. Consultá condiciones en la tienda.</span></div>
     <div className="wrap navline">
       <a href="#inicio" className="logo" aria-label="32 CarWash, inicio"><img src="/images/logo.webp" alt="32 CarWash" width="160" height="45" /></a>
       <nav className="nav" aria-label="Navegación principal">
         <a href="#productos">Productos</a><a href="#cuidado">Cuidado automotor</a><a href="#nosotros">Nosotros</a><a href="#ayuda">Ayuda</a>
       </nav>
       <a className="btn light header-cta" href={links.shop}>Tienda online <Arrow /></a>
-      <button className="menu" type="button" aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menuOpen} aria-controls="mobileNav" onClick={() => setMenuOpen(!menuOpen)}>
-        <span /><span /><span />
+      <button className="menu" type="button" aria-label={menuOpen ? 'Cerrar menú' : 'Apertura menú'} aria-expanded={menuOpen} aria-controls="mobileNav" onClick={() => setMenuOpen(!menuOpen)}>
+        <span className="menu-label">{menuOpen ? 'CERRAR MENÚ' : 'APERTURA MENÚ'}</span><span className="menu-icon" aria-hidden="true"><span /><span /><span /></span>
       </button>
     </div>
     <nav className="mobile-nav wrap" id="mobileNav" aria-label="Navegación móvil" data-open={menuOpen}>
@@ -60,18 +57,17 @@ function App() {
     <Header />
     <main id="contenido">
       <section className="hero wrap" id="inicio" aria-labelledby="page-title">
-        <div className="hero-head">
-          <div><p className="eyebrow"><span className="dot" /> 32 CarWash / Cuidado automotor</p><h1 id="page-title">El detalle<br /><em>hace la diferencia.</em></h1></div>
-          <div className="hero-intro"><p>Productos de limpieza y detailing automotor para acompañar el cuidado de tu vehículo.</p><a className="btn light" href="#productos">Conocé los productos <Arrow /></a><p className="shipping-note">Envíos a todo el país</p></div>
+        <div className="hero-copy">
+          <p className="eyebrow"><span className="dot" /> 32 CarWash / Cuidado automotor</p>
+          <h1 id="page-title">El detalle<br /><em>hace la diferencia.</em></h1>
+          <div className="hero-intro"><p>Productos de limpieza y detailing automotor para acompañar el cuidado de tu vehículo.</p><a className="btn orange" href="#productos">Conocé los productos <Arrow /></a></div>
         </div>
         <div className="hero-visual" aria-label="Productos 32 CarWash: shampoo automotriz y gel revividor de neumáticos">
-          <span className="visual-word" aria-hidden="true">32</span><div className="stage-top"><span className="eyebrow">Productos de cuidado automotor</span><span className="eyebrow">01 / 02</span></div>
-        <div className="hero-pair">
-            <a className="hero-bottle shampoo-bottle" href="#productos" aria-label="Conocé el shampoo automotriz"><img src="/images/shampoo-hero.webp" alt="Botella roja de shampoo automotriz 32 CarWash" width="443" height="1100" fetchPriority="high" /></a>
-            <a className="hero-bottle gel-bottle" href="#productos" aria-label="Conocé el gel revividor de neumáticos"><img src="/images/gel-hero.webp" alt="Botella azul de gel revividor 32 CarWash junto a su aplicador" width="711" height="1100" fetchPriority="high" /></a>
+          <span className="visual-word" aria-hidden="true">32</span><div className="stage-top"><span className="eyebrow">Shampoo automotriz</span><span className="eyebrow">Gel revividor de neumáticos</span></div>
+          <div className="hero-pair">
+            <a className="hero-bottle shampoo-bottle" href="#productos" aria-label="Conocé el shampoo automotriz"><img src="/images/shampoo-hero.webp" alt="Botella roja de shampoo automotriz 32 CarWash" width="443" height="1100" fetchPriority="high" /><span className="hero-product-label">Limpieza exterior</span></a>
+            <a className="hero-bottle gel-bottle" href="#productos" aria-label="Conocé el gel revividor de neumáticos"><img src="/images/gel-hero.webp" alt="Botella azul de gel revividor 32 CarWash junto a su aplicador" width="711" height="1100" fetchPriority="high" /><span className="hero-product-label">Cuidado exterior</span></a>
           </div>
-          <div className="stage-note left"><span className="eyebrow">Limpieza</span><strong>Shampoo automotriz</strong><small>Una línea para el lavado exterior</small></div>
-          <div className="stage-note right"><span className="eyebrow">Cuidado exterior</span><strong>Gel revividor</strong><small>Para el cuidado de neumáticos</small></div>
           <div className="stage-bottom"><span className="eyebrow">Porque cada detalle cuenta.</span><a className="stage-link" href="#productos">Explorar productos <Arrow /></a></div>
         </div>
       </section>

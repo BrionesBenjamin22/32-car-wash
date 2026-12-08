@@ -1,13 +1,61 @@
 import assert from 'node:assert/strict'
-import { mkdir } from 'node:fs/promises'
-import { pathToFileURL } from 'node:url'
+import { mkdir, access, readdir } from 'node:fs/promises'
+import { spawn } from 'node:child_process'
+import { dirname, resolve } from 'node:path'
+import { homedir } from 'node:os'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
-const playwright = await import(process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : 'playwright')
+const globalPlaywright = resolve(homedir(), 'AppData/Roaming/npm/node_modules/@playwright/cli/node_modules/playwright/index.mjs')
+let playwright
+if (process.env.PLAYWRIGHT_MODULE) playwright = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
+else {
+  try { playwright = await import('playwright') } catch { playwright = await import(pathToFileURL(globalPlaywright).href) }
+}
 const { chromium } = playwright
-const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:4173'
-const preview = process.env.TEST_PREVIEW_URL || base
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const viteCli = resolve(root, 'node_modules/vite/bin/vite.js')
+const servers = []
+async function startServer(args, url) {
+  await access(viteCli)
+  const server = spawn(process.execPath, [viteCli, ...args], { cwd: root, stdio: 'ignore', windowsHide: true })
+  servers.push(server)
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    try {
+      const response = await fetch(url)
+      if (response.ok) return
+    } catch {}
+    if (server.exitCode !== null) throw new Error(`Vite finalizó antes de iniciar en ${url}`)
+    await new Promise(resolveWait => setTimeout(resolveWait, 250))
+  }
+  throw new Error(`Vite no respondió en ${url}`)
+}
+
+const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:5173'
+const preview = process.env.TEST_PREVIEW_URL || 'http://127.0.0.1:4173'
+if (!process.env.TEST_BASE_URL) await startServer(['--host', '127.0.0.1', '--port', '5173', '--strictPort'], base)
+if (!process.env.TEST_PREVIEW_URL) await startServer(['preview', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], preview)
 const artifacts = 'tests/artifacts'
 await mkdir(artifacts, { recursive: true })
+
+async function chromiumPath() {
+  if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH
+  try {
+    const defaultPath = chromium.executablePath()
+    await access(defaultPath)
+    return defaultPath
+  } catch {}
+  const cache = resolve(homedir(), 'AppData/Local/ms-playwright')
+  try {
+    const versions = (await readdir(cache)).filter(name => name.startsWith('chromium-')).sort((a, b) => Number(b.slice(9)) - Number(a.slice(9)))
+    for (const version of versions) {
+      for (const executable of ['chrome-win64/chrome.exe', 'chrome-win/chrome.exe']) {
+        const candidate = resolve(cache, version, executable)
+        try { await access(candidate); return candidate } catch {}
+      }
+    }
+  } catch {}
+  return undefined
+}
 
 const expectedProducts = [
   ['Combo exterior', '$39.990,00', '/productos/combo-completo-32-car-wash-con-envio-gratis-1bglk/'],
@@ -18,10 +66,12 @@ const expectedProducts = [
   ['Gel Revividor de Neumáticos 500 ml + aplicador de regalo', '$14.990,00', '/productos/gel-revividor-de-neumaticos-1xoz3/'],
 ]
 
-const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
+let browser
 const failures = []
 
 try {
+  const executablePath = await chromiumPath()
+  browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) })
   for (const width of [390, 768, 1440]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, ...(width === 390 ? { hasTouch: true } : {}) })
     const apiRequests = []
@@ -29,7 +79,11 @@ try {
     page.on('pageerror', error => failures.push(`pageerror ${width}: ${error.message}`))
     page.on('console', message => { if (message.type() === 'error') failures.push(`console ${width}: ${message.text()}`) })
     await page.goto(base, { waitUntil: 'networkidle' })
+    await page.screenshot({ path: `${artifacts}/landing-${width}.png` })
     assert.equal(await page.locator('h1').count(), 1)
+    assert.equal(await page.getByRole('link', { name: 'Conocé los productos' }).getAttribute('href'), '#productos', 'CTA del hero lleva al catálogo')
+    assert.equal(await page.locator('.hero').evaluate(node => getComputedStyle(node).display), width <= 700 ? 'flex' : 'grid', `composición del hero en ${width}px`)
+    assert.equal(await page.locator('.shipping-marquee').innerText(), 'Envío gratis en Combo exterior. Consultá condiciones en la tienda.')
     const cards = page.locator('.product-card')
     assert.equal(await cards.count(), expectedProducts.length, 'snapshot estático incluye el catálogo público completo')
     for (let index = 0; index < expectedProducts.length; index += 1) {
@@ -54,6 +108,21 @@ try {
     })
     assert.equal(visibleCards, width < 600 ? 1 : width <= 900 ? 2 : 3, `columnas visibles en ${width}px`)
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `desborde horizontal en ${width}px`)
+
+    if (width === 390) {
+      assert.equal(await page.getByRole('button', { name: 'Apertura menú' }).count(), 1, 'botón con nombre de apertura accesible')
+      const menu = page.locator('.menu')
+      assert.equal(await menu.isVisible(), true, 'control de navegación móvil visible')
+      assert.equal(await menu.evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(253, 139, 3)', 'menú móvil naranja')
+      await menu.focus()
+      assert.equal(await menu.evaluate(node => getComputedStyle(node).outlineStyle), 'solid', 'foco visible en menú móvil')
+      await menu.click()
+      assert.equal(await menu.getAttribute('aria-expanded'), 'true')
+      assert.equal(await page.locator('#mobileNav').isVisible(), true)
+      await page.locator('#mobileNav').getByRole('link', { name: 'Productos' }).click()
+      assert.equal(await page.locator('.menu').getAttribute('aria-expanded'), 'false', 'menú se cierra al navegar por ancla')
+      await page.evaluate(() => window.scrollTo(0, 0))
+    }
     assert.equal(await page.getByRole('button', { name: 'Combos' }).count(), 1, 'filtro Combos siempre visible')
     await page.getByRole('button', { name: 'Combos' }).click()
     assert.equal(await cards.count(), 1)
@@ -83,8 +152,16 @@ try {
     assert.equal(await buyLinks.count(), 6)
     await page.getByRole('link', { name: 'Comprar en la tienda' }).scrollIntoViewIfNeeded()
     assert.equal(await page.getByRole('link', { name: 'Comprar en la tienda' }).getAttribute('href'), 'https://tiendadefelipekaisser.mitiendanube.com/')
+    for (const reveal of await page.locator('[data-reveal]').all()) {
+      await reveal.scrollIntoViewIfNeeded()
+      await page.waitForFunction(node => node.classList.contains('is-visible'), await reveal.elementHandle())
+    }
+    assert.equal(await page.locator('[data-reveal]:not(.is-visible)').count(), 0, 'todas las secciones reveal aparecen al recorrer la página')
+    await page.locator('.product-detail').first().evaluate(node => {
+      if (node.getAttribute('target') !== '_blank' || !node.getAttribute('href')?.startsWith('https://tiendadefelipekaisser.mitiendanube.com/productos/')) throw new Error('El CTA del catálogo debe enlazar a una ficha HTTPS de Tiendanube')
+    })
     await page.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; window.scrollTo(0, 0) })
-    await page.screenshot({ path: `${artifacts}/catalog-${width}.png`, fullPage: true })
+    await page.screenshot({ path: `${artifacts}/landing-full-${width}.png`, fullPage: true })
     await page.close()
   }
 
@@ -103,7 +180,8 @@ try {
   await noJsPage.close()
 
   assert.deepEqual(failures, [], 'la consola y la aplicación no registran errores')
-  console.log('PASS: catálogo estático completo, precios/enlaces, filtro Combos, cero llamadas API, carrusel teclado, comparador editorial lado a lado, FAQ, CTA y prerender sin JS en 390/768/1440 px; sin errores de consola')
+  console.log('PASS: landing híbrida, catálogo/filtros/carrusel, menú naranja accesible, reveals por scroll, comparador, FAQ, CTAs Tiendanube y prerender sin JS en 390/768/1440 px; sin errores de consola')
 } finally {
-  await browser.close()
+  await browser?.close()
+  for (const server of servers) server.kill()
 }

@@ -39,3 +39,7 @@ pnpm build
 ```
 
 Las pruebas backend simulan respuestas públicas y no necesitan credenciales. La ruta está separada del catálogo estático y no se llama al cargar la landing.
+
+## Cambios de interfaz relacionados
+
+La implementación de la landing híbrida solo modificó la presentación del frontend. Se conserva sin cambios el contrato preparado para `GET /api/v1/catalog`, su adaptador Vercel, controladores, servicios, modelos, validaciones y tratamiento de errores. La portada sigue usando el snapshot local y no realiza solicitudes al endpoint ni requiere credenciales de Tiendanube.

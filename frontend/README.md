@@ -41,3 +41,11 @@ node tests/verify-catalog.mjs
 ```
 
 Playwright verifica los seis nombres/precios/enlaces, ausencia de requests a `/api/v1/catalog`, filtro Combos, carrusel teclado, FAQ, CTA, imágenes, vistas 390/768/1440 px y la portada prerenderizada sin JavaScript. Las capturas se guardan en `tests/artifacts/`. Configurá `PLAYWRIGHT_MODULE`, `CHROMIUM_PATH`, `TEST_BASE_URL` y `TEST_PREVIEW_URL` según la instalación local.
+
+## Presentación híbrida y verificación visual
+
+El hero combina el texto de marca a la izquierda y las fotografías originales de shampoo y gel al costado. En pantallas pequeñas el contenido se apila y la navegación abre un panel desde el control naranja «APERTURA MENÚ», con foco visible y cierre al seguir un ancla. El aviso superior limita el envío gratis al Combo exterior y remite a consultar condiciones. No se procesan pedidos ni se sincronizan importes desde el navegador.
+
+La hoja `src/components/landing-sections.css` contiene los estilos acotados de la presentación y de las secciones. Los assets, el catálogo, el comparador, el contenido prerenderizado, los enlaces externos y el contrato de solo lectura `GET /api/v1/catalog` se conservan.
+
+`node tests/verify-catalog.mjs` inicia y cierra un servidor Vite de desarrollo y otro de preview en `127.0.0.1:5173` y `127.0.0.1:4173`. Recorre el flujo en navegador real a 390, 768 y 1440 px, verifica el menú, los reveals, el catálogo y las anclas, comprueba la consola, guarda capturas en `tests/artifacts/` y comprueba el prerender sin JavaScript. Requiere que exista `dist/` (generado por `pnpm build`), Playwright y Chromium disponibles; `PLAYWRIGHT_MODULE` y `CHROMIUM_PATH` permiten indicar instalaciones globales.
