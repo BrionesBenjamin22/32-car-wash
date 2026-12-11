@@ -25,9 +25,3 @@ export type CatalogProduct = {
   available: boolean
   variants: CatalogVariant[]
 }
-
-export type CatalogResponse = {
-  products: CatalogProduct[]
-  categories: string[]
-  fetchedAt: string
-}

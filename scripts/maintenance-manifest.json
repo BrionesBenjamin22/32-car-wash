@@ -1,0 +1,19 @@
+[
+  { "path": "api", "emptyOnly": true, "reason": "Carpetas vacías del adaptador retirado" },
+  { "path": "backend/src", "emptyOnly": true, "reason": "Carpetas vacías del backend retirado; conservar backend/README.md" },
+  { "path": ".tmp", "reason": "Artefactos temporales anteriores" },
+  { "path": "dist", "reason": "Build regenerable con pnpm build" },
+  { "path": "tests/artifacts", "reason": "Resultados de pruebas regenerables" },
+  { "path": ".pnpm-store", "emptyOnly": true, "reason": "Estructura vacía; conservar si contiene archivos" },
+  { "path": "audit/captures/initial-desktop-1440.png", "reason": "Captura anterior al rediseño final" },
+  { "path": "audit/captures/initial-mobile-390.png", "reason": "Captura anterior al rediseño final" },
+  { "path": "audit/captures/initial-tablet-768.png", "reason": "Captura anterior al rediseño final" },
+  { "path": "audit/captures/verified-desktop-1440.png", "reason": "Captura anterior al rediseño final" },
+  { "path": "audit/captures/verified-mobile-390.png", "reason": "Captura anterior al rediseño final" },
+  { "path": "audit/captures/verified-tablet-768.png", "reason": "Captura anterior al rediseño final" },
+  { "path": "audit/proposals/a-refinement-hybrid.html", "reason": "Propuesta superada; decisiones vigentes en frontend/README.md" },
+  { "path": "audit/proposals/a-refinement-tablet.html", "reason": "Propuesta superada" },
+  { "path": "audit/proposals/a-refinement.html", "reason": "Propuesta superada" },
+  { "path": "audit/proposals/b-creative-enhancement.html", "reason": "Propuesta superada" },
+  { "path": "audit/ux-ui-audit.md", "reason": "Informe previo al rediseño; resumen vigente en frontend/README.md, informe final conservado en audit/landing-redesign.md" }
+]
