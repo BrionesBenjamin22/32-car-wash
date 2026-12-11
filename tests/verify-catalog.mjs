@@ -1,17 +1,8 @@
 import assert from 'node:assert/strict'
-import { mkdir, access, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { spawn } from 'node:child_process'
 import { resolve } from 'node:path'
-import { homedir } from 'node:os'
-import { pathToFileURL } from 'node:url'
-
-const globalPlaywright = resolve(homedir(), 'AppData/Roaming/npm/node_modules/@playwright/cli/node_modules/playwright/index.mjs')
-let playwright
-if (process.env.PLAYWRIGHT_MODULE) playwright = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE).href)
-else {
-  try { playwright = await import('playwright') } catch { playwright = await import(pathToFileURL(globalPlaywright).href) }
-}
-const { chromium } = playwright
+import { chromium } from 'playwright'
 const servers = []
 const artifacts = 'output/playwright'
 const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:5173'
@@ -27,8 +18,8 @@ const expectedProducts = [
   ['Gel Revividor de Neumáticos 500 ml + aplicador de regalo', '$14.990', '/productos/gel-revividor-de-neumaticos-1xoz3/'],
 ]
 
-async function startServer(args, url) {
-  const server = spawn(process.execPath, [resolve('node_modules/vite/bin/vite.js'), ...args], { stdio: 'ignore', windowsHide: true })
+async function startServer(args, url, script = resolve('node_modules/vite/bin/vite.js')) {
+  const server = spawn(process.execPath, [script, ...args], { stdio: 'ignore', windowsHide: true })
   servers.push(server)
   for (let attempt = 0; attempt < 80; attempt += 1) {
     try { if ((await fetch(url)).ok) return } catch {}
@@ -36,21 +27,6 @@ async function startServer(args, url) {
     await new Promise(done => setTimeout(done, 250))
   }
   throw new Error(`Vite no respondió en ${url}`)
-}
-
-async function chromiumPath() {
-  if (process.env.CHROMIUM_PATH) return process.env.CHROMIUM_PATH
-  try { await access(chromium.executablePath()); return chromium.executablePath() } catch {}
-  const cache = resolve(homedir(), 'AppData/Local/ms-playwright')
-  try {
-    const versions = (await readdir(cache)).filter(name => name.startsWith('chromium-')).sort((a, b) => Number(b.slice(9)) - Number(a.slice(9)))
-    for (const version of versions) {
-      for (const executable of ['chrome-win64/chrome.exe', 'chrome-win/chrome.exe']) {
-        const candidate = resolve(cache, version, executable)
-        try { await access(candidate); return candidate } catch {}
-      }
-    }
-  } catch {}
 }
 
 async function settle(page) {
@@ -87,9 +63,8 @@ const report = []
 try {
   await mkdir(artifacts, { recursive: true })
   if (!process.env.TEST_BASE_URL) await startServer(['--host', '127.0.0.1', '--port', '5173', '--strictPort'], base)
-  if (!process.env.TEST_PREVIEW_URL) await startServer(['preview', '--host', '127.0.0.1', '--port', '4173', '--strictPort'], preview)
-  const executablePath = await chromiumPath()
-  browser = await chromium.launch({ headless: true, ...(executablePath ? { executablePath } : {}) })
+  if (!process.env.TEST_PREVIEW_URL) await startServer(['--port', '4173'], preview, resolve('tests/helpers/pages-server.mjs'))
+  browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
   for (const [width, height] of sizes) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: width <= 768 })
     page.setDefaultTimeout(10000)

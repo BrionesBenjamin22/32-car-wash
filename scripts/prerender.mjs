@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server'
 import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createServer, loadEnv } from 'vite'
+import { publicationConfig, publicationHeaders } from './publication.mjs'
 
 const root = process.cwd()
 const vite = await createServer({
@@ -21,22 +22,11 @@ try {
   html = html.replace('<div id="root"><!-- prerendered by scripts/prerender.mjs --></div>', `<div id="root">${rendered}</div>`)
 
   const env = { ...loadEnv('production', root, ''), ...process.env }
-  const rawSiteUrl = env.VITE_SITE_URL?.trim()
-  let configuredUrl = ''
-  if (rawSiteUrl) {
-    const parsedUrl = new URL(rawSiteUrl)
-    if (!['http:', 'https:'].includes(parsedUrl.protocol) || parsedUrl.pathname !== '/' || parsedUrl.search || parsedUrl.hash || parsedUrl.username || parsedUrl.password) {
-      throw new Error('VITE_SITE_URL debe ser el origen de un dominio confirmado (por ejemplo, https://marca.com), sin ruta ni credenciales.')
-    }
-    configuredUrl = parsedUrl.origin
-  }
-  const deploymentHost = env.VERCEL_URL ? `https://${env.VERCEL_URL}` : ''
-  const publicOrigin = configuredUrl || deploymentHost
-  const isProduction = env.VERCEL_ENV === 'production' || env.VITE_PUBLICATION_ENV === 'production'
-  const indexable = isProduction && Boolean(configuredUrl)
-  const baseUrl = configuredUrl || ''
+  const { origin: configuredUrl, indexable } = publicationConfig(env)
+  const publicOrigin = configuredUrl
+  const baseUrl = configuredUrl
   const socialImage = publicOrigin ? `<meta property="og:image" content="${publicOrigin}/social-card.png" />\n    <meta name="twitter:image" content="${publicOrigin}/social-card.png" />` : ''
-  const canonical = indexable ? `<link rel="canonical" href="${baseUrl}/" />` : ''
+  const canonical = baseUrl ? `<link rel="canonical" href="${baseUrl}/" />` : ''
   const robots = `<meta name="robots" content="${indexable ? 'index,follow' : 'noindex,follow'}" />`
   const social = [
     `<meta property="og:type" content="website" />`,
@@ -55,6 +45,8 @@ try {
   ])}</script>` : ''
   html = html.replace('</head>', `    ${canonical}\n    ${robots}\n    ${social}\n    ${structuredData}\n  </head>`)
   await writeFile(outPath, html)
+  const headerTemplate = await readFile(resolve(root, 'public/_headers'), 'utf8')
+  await writeFile(resolve(root, 'dist/_headers'), publicationHeaders(headerTemplate, html, indexable))
 
   const robotsTxt = indexable
     ? `User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n`

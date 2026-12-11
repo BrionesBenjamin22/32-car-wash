@@ -5,4 +5,6 @@ import svgr from 'vite-plugin-svgr'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), svgr()],
+  // Keep fonts and images as local files so CSP does not require data: URLs.
+  build: { assetsInlineLimit: 0 },
 })
