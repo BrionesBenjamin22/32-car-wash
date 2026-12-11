@@ -17,7 +17,7 @@ Landing comercial pública en React, TypeScript, Vite y CSS nativo. Dirección v
 | `src/components/Reveal.tsx` | IntersectionObserver de una sola ejecución; el contenido es visible de forma predeterminada, también sin JS/observer y con movimiento reducido. |
 | `src/components/SiteFooter.tsx` | Marca, navegación, información comercial e Instagram. Omite redes sin URL confirmada. Icono Instagram de Font Awesome Free, licencia CC BY 4.0, Fonticons. |
 | `src/catalog/snapshot.ts`, `types.ts`, `format.ts` | Fuente comercial manual, contratos conservados y formato compartido `Intl.NumberFormat('es-AR')`. |
-| `src/catalog/service.ts`, `useCatalog.ts` | Cliente validado y hook reservados para una integración posterior; no se importan ni ejecutan en la landing. |
+| `scripts/prerender.mjs`, `publication.mjs` | HTML estático, canonical, robots, sitemap, JSON-LD y CSP por entorno; no forman parte del runtime publicado. |
 
 ## Cascada y sistema visual
 
@@ -54,32 +54,32 @@ Las fotografías existentes de accesorios permanecen en `public/images/catalog/`
 
 El snapshot revisado el 8 de diciembre de 2026 sigue siendo la fuente temporal. Precios aprobados en ARS: Combo 39990; Shampoo 8990; Aplicador 2390; Manopla 6390; Microfibra 5590; Revividor con aplicador de regalo 14990. La FAQ y el destacado reciben el precio del combo desde esa misma fuente. Se muestran importes sin centavos mediante Intl y moneda ARS explícita.
 
-Todos los botones de compra conservan las fichas reales de Tiendanube. El frontend pide confirmar precio, disponibilidad y condiciones en la tienda. El envío gratis se anuncia únicamente para el Combo exterior. Instagram es el único enlace social configurado. La página no solicita información personal, no procesa pagos y no requiere roles o credenciales; el backend no se modifica. No se crean endpoints de historial para una landing pública sin operaciones de edición.
+Todos los botones de compra conservan las fichas reales de Tiendanube. El frontend pide confirmar precio, disponibilidad y condiciones en la tienda. El envío gratis se anuncia únicamente para el Combo exterior. Instagram es el único enlace social configurado. La página no solicita información personal, no procesa pagos y no requiere roles o credenciales. La API inactiva, su cliente y su hook fueron retirados; no hay operaciones de edición ni endpoints de historial.
+
+El catálogo se actualiza manualmente en `src/catalog/snapshot.ts`. Revisar precio, disponibilidad, texto, categoría, URL HTTPS e imágenes de cada ficha, actualizar `catalogSnapshotCheckedAt`, su etiqueta y las fuentes y repetir las verificaciones. Conservar `CatalogProduct` y `CatalogVariant` para el snapshot; se elimina exclusivamente `CatalogResponse`, que pertenecía al contrato API retirado.
+
+Decisiones vigentes del trabajo visual: dirección híbrida editorial aprobada, fotografías reales sin alterar packaging o resultados, navegación por anclas, condiciones de envío limitadas al combo, contenido visible sin JavaScript y movimiento reducido. El informe final se conserva en `audit/landing-redesign.md`; las propuestas y capturas previas fueron superadas. Su traspaso anterior a Workers queda sustituido por el plan aprobado de Cloudflare Pages, detallado en [DEPLOYMENT.md](DEPLOYMENT.md). La medición LCP del informe visual sigue pendiente de optimización y validación en el sitio desplegado; este ajuste no cambia el diseño.
 
 ## Validación y capturas
 
 ```sh
+pnpm install --frozen-lockfile
+pnpm exec playwright install chromium
 pnpm lint
-pnpm test:backend
+pnpm test:publication
 pnpm build
-node tests/verify-catalog.mjs
+pnpm test:browser
+pnpm security:scan
 ```
 
-El build incluye TypeScript, Vite y HTML prerenderizado. Las pruebas backend usan respuestas simuladas. Playwright revisa 1920×1080, 1440×900, 1280×720, 768×1024, 390×844 y 360×800: todos los nombres, precios y destinos, cinco filtros, categorías, menú y Escape, range por teclado/arrastre/touch, FAQ, fuentes cargadas, imágenes, ausencia de overflow y de errores de consola/hidratación. También verifica desarrollo, preview prerenderizada sin JavaScript y movimiento reducido. No se solicita `/api/v1/catalog`.
+El build incluye TypeScript, Vite y HTML prerenderizado. Se registró una ejecución inicial satisfactoria de las 10 pruebas del backend antes de retirarlo; no hay un test backend final. Playwright revisa 1920×1080, 1440×900, 1280×720, 768×1024, 390×844 y 360×800: nombres, precios y destinos, cinco filtros, categorías, menú y Escape, range por teclado/arrastre/touch, FAQ, fuentes cargadas, imágenes, ausencia de overflow y de errores de consola/hidratación. También verifica desarrollo, preview prerenderizada sin JavaScript y movimiento reducido. No se solicita `/api/v1/catalog`.
 
-Capturas: `output/playwright/landing-full-{ancho}.png`, más vistas iniciales, variante sin JavaScript y `verification.json`. Los artefactos están excluidos de Git. Configuración opcional: `PLAYWRIGHT_MODULE`, `CHROMIUM_PATH`, `TEST_BASE_URL` y `TEST_PREVIEW_URL`. El script inicia/cierra servidores locales cuando no se proporcionan URLs. La comprobación de destinos valida URLs y navegación local; no realiza una compra.
+Capturas: `output/playwright/landing-full-{ancho}.png`, más vistas iniciales, variante sin JavaScript, `verification.json` y `publication.json`. Los artefactos están excluidos de Git. Configuración opcional: `CHROMIUM_PATH`, `TEST_BASE_URL` y `TEST_PREVIEW_URL`; Playwright se importa desde la dependencia local. El script inicia/cierra servidores cuando no se proporcionan URLs. Los destinos se comprueban contra el snapshot; no se realiza una compra.
 
-## Traspaso al agente de despliegue: pendiente, no ejecutado
+## Publicación estática y seguridad
 
-Destino acordado: `https://32carwash.com`, Cloudflare Workers con Static Assets. El artefacto es únicamente `dist/`, generado con `pnpm install --frozen-lockfile` y `pnpm build`. Esta etapa no modifica DNS ni publica. Referencia oficial: [configuración de Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/binding/).
+Destino: `https://32carwash.com` en Cloudflare Pages Free con integración Git, rama `main` y salida `dist/`. Las instrucciones operativas, variables, DNS, redirecciones, aceptación y recuperación están en [DEPLOYMENT.md](DEPLOYMENT.md).
 
-1. Preparar configuración de Cloudflare para servir Static Assets desde `./dist`; definir proyecto, entornos de preview/producción y build reproducible en CI. No publicar la raíz del repositorio, `.env`, `assets/` originales ni el adaptador Vercel.
-2. En el build definitivo, establecer `VITE_SITE_URL=https://32carwash.com` y `VITE_PUBLICATION_ENV=production`. En previews, usar `VITE_PUBLICATION_ENV=preview` y no heredar `VERCEL_ENV=production`. Los previews deben mantener `noindex,follow`.
-3. Verificar después del build canonical `https://32carwash.com/`, `dist/sitemap.xml`, `dist/robots.txt`, Open Graph/Twitter y JSON-LD Organization/WebSite. `scripts/prerender.mjs` ya genera estos elementos según las variables. Sin dominio y modo de producción, no emite canonical/sitemap ni JSON-LD de producción.
-4. Confirmar `public/social-card.png` visualmente y su URL absoluta de producción. Para compartir previews con imagen absoluta, el script actualmente usa `VITE_SITE_URL` o `VERCEL_URL`; si se desea usar el hostname de preview de Workers, adaptar ese origen en una tarea posterior sin habilitar indexación.
-5. Configurar posteriormente el dominio/HTTPS y redirección permanente de `www.32carwash.com` a `https://32carwash.com`, preservando ruta y query. Comprobar respuestas reales de raíz, assets, rutas inexistentes, robots y sitemap.
-6. Validar caché y compresión de assets, MIME, headers de seguridad compatibles y política de errores. La landing solo usa anclas y no necesita un fallback SPA indiscriminado. No se instalaron Wrangler ni integraciones de tracking.
-7. El backend Vercel no se publica con los assets. No cargar credenciales Tiendanube ni activar API/sincronización. Una futura integración requerirá un adaptador Worker o servicio separado, manteniendo el contrato actual.
-8. Repetir las pruebas funcionales y verificar el rendimiento y los destinos externos sobre el preview servido por Cloudflare antes de publicar.
+`public/_headers` define nosniff, referrer, anti-frame, permisos y CSP de recursos locales. Solo los estilos permiten inline por compatibilidad con el diseño; los scripts no admiten `unsafe-inline` ni `unsafe-eval`. El build calcula hashes SHA-256 del JSON-LD exacto y rechaza scripts inline ejecutables. La política bloquea conexiones de runtime y formularios; las compras son enlaces HTTPS externos con `rel="noreferrer"`.
 
-Diseño visual aprobado. Pendientes de publicación: identificación/configuración del proyecto Cloudflare y estrategia concreta de caché/headers/redirección WWW.
+Producción requiere origen HTTPS y modo explícito para emitir `index,follow`, sitemap y JSON-LD. Las previews usan `noindex,follow` en HTML y HTTP; si hay origen configurado conservan canonical y metadata social del dominio final. `404.html` desactiva el fallback SPA, incluso para la antigua API. `tests/helpers/pages-server.mjs` reproduce esos contratos localmente, sin emular DNS, TLS, redirecciones de zona ni caché CDN. `tests/verify-publication.mjs` reconstruye producción y preview, verifica ambos en Chromium y deja la salida final en preview. Repetir estas comprobaciones sobre Pages antes de aceptar el despliegue.

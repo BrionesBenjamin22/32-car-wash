@@ -1,0 +1,46 @@
+{
+  "name": "32-car-wash",
+  "production_branch": "main",
+  "build_config": {
+    "build_command": "pnpm install --frozen-lockfile && pnpm build",
+    "destination_dir": "dist",
+    "root_dir": "",
+    "build_caching": true
+  },
+  "source": {
+    "type": "github",
+    "config": {
+      "owner": "BrionesBenjamin22",
+      "owner_id": "207039453",
+      "repo_name": "32-car-wash",
+      "repo_id": "1430640925",
+      "production_branch": "main",
+      "deployments_enabled": false,
+      "production_deployments_enabled": true,
+      "preview_deployment_setting": "all",
+      "pr_comments_enabled": false
+    }
+  },
+  "deployment_configs": {
+    "production": {
+      "build_image_major_version": 3,
+      "env_vars": {
+        "NODE_VERSION": { "type": "plain_text", "value": "22" },
+        "PNPM_VERSION": { "type": "plain_text", "value": "10.33.2" },
+        "SKIP_DEPENDENCY_INSTALL": { "type": "plain_text", "value": "1" },
+        "VITE_SITE_URL": { "type": "plain_text", "value": "https://32carwash.com" },
+        "VITE_PUBLICATION_ENV": { "type": "plain_text", "value": "production" }
+      }
+    },
+    "preview": {
+      "build_image_major_version": 3,
+      "env_vars": {
+        "NODE_VERSION": { "type": "plain_text", "value": "22" },
+        "PNPM_VERSION": { "type": "plain_text", "value": "10.33.2" },
+        "SKIP_DEPENDENCY_INSTALL": { "type": "plain_text", "value": "1" },
+        "VITE_SITE_URL": { "type": "plain_text", "value": "https://32carwash.com" },
+        "VITE_PUBLICATION_ENV": { "type": "plain_text", "value": "preview" }
+      }
+    }
+  }
+}

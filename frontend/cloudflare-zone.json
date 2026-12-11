@@ -1,0 +1,30 @@
+{
+  "zone_id": "e296cd5e18e02500a135a3985a018778",
+  "records": [
+    { "type": "CNAME", "name": "32carwash.com", "content": "32-car-wash.pages.dev", "proxied": true, "ttl": 1, "comment": "Landing estatica Cloudflare Pages" },
+    { "type": "CNAME", "name": "www.32carwash.com", "content": "32-car-wash.pages.dev", "proxied": true, "ttl": 1, "comment": "Pages valida TLS; Redirect Rule envia al dominio raiz" },
+    { "type": "TXT", "name": "_dmarc.32carwash.com", "content": "v=DMARC1; p=quarantine; adkim=r; aspf=r; rua=mailto:dmarc_rua@onsecureserver.net;", "ttl": 1, "comment": "Preservado del DNS publico de GoDaddy el 2026-12-11" },
+    { "type": "CNAME", "name": "_domainconnect.32carwash.com", "content": "_domainconnect.gd.domaincontrol.com", "proxied": false, "ttl": 1, "comment": "Preservado de GoDaddy el 2026-12-11" }
+  ],
+  "redirect": {
+    "name": "32 CarWash canonical host",
+    "kind": "zone",
+    "phase": "http_request_dynamic_redirect",
+    "rules": [
+      {
+        "ref": "www_to_apex",
+        "description": "WWW a HTTPS raiz conservando ruta y query",
+        "expression": "http.host eq \"www.32carwash.com\"",
+        "action": "redirect",
+        "enabled": true,
+        "action_parameters": {
+          "from_value": {
+            "status_code": 301,
+            "target_url": { "expression": "concat(\"https://32carwash.com\", http.request.uri.path)" },
+            "preserve_query_string": true
+          }
+        }
+      }
+    ]
+  }
+}
