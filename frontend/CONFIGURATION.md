@@ -38,7 +38,7 @@ El escaneo inicial del 11/12/2026 detectó en GoDaddy dos A de la raíz (`3.33.1
 
 ## Seguridad y redirecciones
 
-Ya se configuraron Always Use HTTPS y la regla 301 de `www` al dominio raíz, conservando ruta y query. Se verificó la disponibilidad del Free Managed Ruleset y DDoS L7. Se mantiene la caché administrada; no hay Cache Everything ni analytics insertado.
+Ya se configuraron Always Use HTTPS y la regla 301 de `www` al dominio raíz, conservando ruta y query. La redirección excluye `/.well-known/` para permitir la validación y renovación de certificados. Se verificó la disponibilidad del Free Managed Ruleset y DDoS L7. Se mantiene la caché administrada; no hay Cache Everything ni analytics insertado.
 
 La cuenta Cloudflare informó MFA desactivado durante la preparación. Activarlo desde el perfil y revisar también MFA de GitHub y GoDaddy. No se cambia ese ajuste de identidad de forma automática.
 

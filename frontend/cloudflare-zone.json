@@ -14,7 +14,7 @@
       {
         "ref": "www_to_apex",
         "description": "WWW a HTTPS raiz conservando ruta y query",
-        "expression": "http.host eq \"www.32carwash.com\"",
+        "expression": "(http.host eq \"www.32carwash.com\") and not starts_with(http.request.uri.path, \"/.well-known/\")",
         "action": "redirect",
         "enabled": true,
         "action_parameters": {
