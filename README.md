@@ -5,7 +5,7 @@ Landing institucional y catálogo de productos. El checkout y la confirmación d
 ## Comandos
 
 - `pnpm install`: instala dependencias.
-- `pnpm dev`: inicia Vite en `http://localhost:4173`.
+- `pnpm dev`: inicia Vite en `http://localhost:5173`.
 - `pnpm lint`: valida el código.
 - `pnpm test:backend`: prueba la integración backend aislada.
 - `pnpm build`: valida TypeScript, genera Vite y prerenderiza la portada estática.
@@ -23,8 +23,8 @@ La integración con la API oficial queda pendiente. El frontend no llama `/api/v
 - `src/App.tsx`: composición de las secciones.
 - `src/catalog/snapshot.ts` y `types.ts`: snapshot comercial y contrato tipado.
 - `src/catalog/service.ts` y `useCatalog.ts`: cliente y hook reservados para la integración futura.
-- `src/components/CatalogCarousel.tsx`: filtros, carrusel y CTA hacia fichas de compra.
-- `src/components/ResultsComparator.tsx`: dos fotografías editoriales identificadas, lado a lado y apiladas en móvil.
+- `src/components/ProductGrid.tsx` y `ProductCard.tsx`: grilla completa, filtros y CTA hacia fichas de compra.
+- `src/components/ResultsComparator.tsx`: comparador accesible mediante range y composición original estática sin JavaScript.
 - `src/components/landing-sections.css`: estilos acotados del catálogo, beneficios, comparador y CTA.
 - `api/v1/` y `backend/src/catalog/`: backend de lectura Tiendanube, separado del runtime de la landing.
 - `frontend/README.md` y `backend/README.md`: contratos, responsabilidades y validaciones por módulo.
@@ -33,3 +33,5 @@ La integración con la API oficial queda pendiente. El frontend no llama `/api/v
 ## Despliegue
 
 `pnpm build` genera y prerenderiza la landing estática. El backend Tiendanube permanece pendiente de activación; las credenciales no se exponen al cliente. La tienda e Instagram se centralizan en `src/data.ts`. Para indexación pública se debe configurar `VITE_SITE_URL` con el dominio confirmado.
+
+La dirección visual es Automotive Editorial Commerce: fotografía original optimizada, grilla comercial, combo sobre fondo crema y secciones editoriales. Ver `frontend/README.md` para el sistema visual, la correspondencia de recursos y la configuración pendiente de publicación en `https://32carwash.com` mediante Cloudflare Workers con Static Assets.

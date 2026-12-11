@@ -1,0 +1,20 @@
+@keyframes fade-up {
+  from { opacity: .3; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes photo-reveal {
+  from { opacity: .65; }
+  to { opacity: 1; }
+}
+.hero-eyebrow, .hero-copy h1, .hero-description, .hero-actions { animation: fade-up var(--motion-slow) var(--motion-ease) both; }
+.hero-copy h1 { animation-delay: var(--motion-stagger); }
+.hero-description { animation-delay: calc(var(--motion-stagger) * 2); }
+.hero-actions { animation-delay: calc(var(--motion-stagger) * 3); }
+.hero-visual { animation: photo-reveal var(--motion-reveal) var(--motion-ease) both; }
+.reveal.is-revealed { animation: fade-up var(--motion-reveal) var(--motion-ease) var(--reveal-delay, 0ms) both; }
+.arrow { display: inline-block; transition: transform var(--motion-normal) var(--motion-ease); }
+a:hover .arrow, a:focus-visible .arrow { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

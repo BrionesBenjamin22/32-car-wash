@@ -21,7 +21,7 @@ La implementación usa la API oficial versionada `2025-03`: `GET /store` y `GET 
 
 ## Configuración pendiente
 
-En el proyecto Vercel, definir de forma privada:
+Solo cuando se autorice la integración futura, definir en su entorno de servidor privado:
 
 - `TIENDANUBE_STORE_ID`: identificador numérico de tienda.
 - `TIENDANUBE_ACCESS_TOKEN`: credencial oficial con alcance `read_products`.
@@ -42,4 +42,8 @@ Las pruebas backend simulan respuestas públicas y no necesitan credenciales. La
 
 ## Cambios de interfaz relacionados
 
-La implementación de la landing híbrida solo modificó la presentación del frontend. Se conserva sin cambios el contrato preparado para `GET /api/v1/catalog`, su adaptador Vercel, controladores, servicios, modelos, validaciones y tratamiento de errores. La portada sigue usando el snapshot local y no realiza solicitudes al endpoint ni requiere credenciales de Tiendanube.
+La reformulación Automotive Editorial Commerce solo modifica la presentación del frontend y las fotografías locales del snapshot. Se conserva el contrato preparado para `GET /api/v1/catalog`, su adaptador Vercel, controladores, servicios, modelos, validaciones y tratamiento de errores. La portada sigue usando el snapshot local y no realiza solicitudes al endpoint ni requiere credenciales de Tiendanube. Los diez tests backend verifican este módulo sin llamadas reales al proveedor.
+
+## Publicación futura en Cloudflare
+
+El destino acordado es Cloudflare Workers con Static Assets, publicando únicamente `dist/`. La landing es estática y no necesita este backend para funcionar. `api/v1/catalog.js` es un adaptador específico de Vercel: copiar `dist/` a Cloudflare no lo activa ni lo convierte en un endpoint Worker. Si se autoriza sincronización en otra etapa, se deberá implementar y verificar un adaptador compatible con Workers o alojar la API por separado, manteniendo el contrato, los secretos en servidor, la validación y los errores seguros. Esta tarea no activa sincronización, no migra el backend ni modifica infraestructura, DNS o credenciales.
