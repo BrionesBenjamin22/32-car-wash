@@ -1,0 +1,181 @@
+[
+  {
+    "source": "Shampoo + revividor 02.jpg",
+    "file": "public/images/hero-detailing-960.webp",
+    "width": 960,
+    "height": 540,
+    "bytes": 98910
+  },
+  {
+    "source": "Shampoo + revividor 02.jpg",
+    "file": "public/images/hero-detailing.webp",
+    "width": 1440,
+    "height": 810,
+    "bytes": 200424
+  },
+  {
+    "source": "Shampoo + revividor.jpg",
+    "file": "public/images/shampoo-gel-editorial-640.webp",
+    "width": 640,
+    "height": 480,
+    "bytes": 40310
+  },
+  {
+    "source": "Shampoo + revividor.jpg",
+    "file": "public/images/shampoo-gel-editorial.webp",
+    "width": 1200,
+    "height": 900,
+    "bytes": 201086
+  },
+  {
+    "source": "Shampoo - fondo blanco.jpg",
+    "file": "public/images/shampoo-product-400.webp",
+    "width": 400,
+    "height": 400,
+    "bytes": 8826
+  },
+  {
+    "source": "Shampoo - fondo blanco.jpg",
+    "file": "public/images/shampoo-product-640.webp",
+    "width": 640,
+    "height": 640,
+    "bytes": 20868
+  },
+  {
+    "source": "Shampoo - fondo blanco.jpg",
+    "file": "public/images/shampoo-product.webp",
+    "width": 800,
+    "height": 800,
+    "bytes": 31974
+  },
+  {
+    "source": "Shampoo - espuma.jpg",
+    "file": "public/images/shampoo-foam-640.webp",
+    "width": 640,
+    "height": 823,
+    "bytes": 109200
+  },
+  {
+    "source": "Shampoo - espuma.jpg",
+    "file": "public/images/shampoo-foam.webp",
+    "width": 1106,
+    "height": 1422,
+    "bytes": 404896
+  },
+  {
+    "source": "Revividor - piso.jpg",
+    "file": "public/images/tire-gel-product-400.webp",
+    "width": 400,
+    "height": 517,
+    "bytes": 35126
+  },
+  {
+    "source": "Revividor - piso.jpg",
+    "file": "public/images/tire-gel-product-640.webp",
+    "width": 640,
+    "height": 827,
+    "bytes": 92442
+  },
+  {
+    "source": "Revividor - piso.jpg",
+    "file": "public/images/tire-gel-product-800.webp",
+    "width": 800,
+    "height": 1034,
+    "bytes": 157894
+  },
+  {
+    "source": "Revividor - piso.jpg",
+    "file": "public/images/tire-gel-product.webp",
+    "width": 1103,
+    "height": 1426,
+    "bytes": 366174
+  },
+  {
+    "source": "Combo - piso.jpg",
+    "file": "public/images/exterior-combo-product-400.webp",
+    "width": 400,
+    "height": 400,
+    "bytes": 53620
+  },
+  {
+    "source": "Combo - piso.jpg",
+    "file": "public/images/exterior-combo-product-640.webp",
+    "width": 640,
+    "height": 640,
+    "bytes": 133016
+  },
+  {
+    "source": "Combo - piso.jpg",
+    "file": "public/images/exterior-combo-product.webp",
+    "width": 800,
+    "height": 800,
+    "bytes": 208950
+  },
+  {
+    "source": "Combo completo.jpg",
+    "file": "public/images/exterior-combo-editorial-640.webp",
+    "width": 640,
+    "height": 800,
+    "bytes": 94584
+  },
+  {
+    "source": "Combo completo.jpg",
+    "file": "public/images/exterior-combo-editorial.webp",
+    "width": 1122,
+    "height": 1402,
+    "bytes": 391686
+  },
+  {
+    "source": "Antes_despues.jpg",
+    "file": "public/images/tire-before-after-640.webp",
+    "width": 640,
+    "height": 711,
+    "bytes": 142314
+  },
+  {
+    "source": "Antes_despues.jpg",
+    "file": "public/images/tire-before-after.webp",
+    "width": 1190,
+    "height": 1322,
+    "bytes": 609742
+  },
+  {
+    "source": "Antes_despues.jpg",
+    "file": "public/images/tire-before.webp",
+    "width": 590,
+    "height": 1180,
+    "bytes": 267108,
+    "crop": [
+      0,
+      0,
+      590,
+      1180
+    ]
+  },
+  {
+    "source": "Antes_despues.jpg",
+    "file": "public/images/tire-after.webp",
+    "width": 590,
+    "height": 1180,
+    "bytes": 262598,
+    "crop": [
+      600,
+      0,
+      590,
+      1180
+    ]
+  },
+  {
+    "source": "Shampoo + revividor 02.jpg",
+    "file": "public/images/hero-detailing-mobile.webp",
+    "width": 800,
+    "height": 684,
+    "bytes": 116576,
+    "crop": [
+      300,
+      0,
+      1100,
+      941
+    ]
+  }
+]
