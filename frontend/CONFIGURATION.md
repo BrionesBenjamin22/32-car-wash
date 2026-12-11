@@ -10,7 +10,7 @@
 - Panel Pages: https://dash.cloudflare.com/aaad6eee939cee16702d0327c0e13419/pages/view/32-car-wash
 - Panel DNS: https://dash.cloudflare.com/aaad6eee939cee16702d0327c0e13419/32carwash.com/dns/records
 
-Los certificados de los dominios propios y la aceptación completa requieren delegación DNS activa. El sitio Pages puede verificarse antes de ese cambio. Se habilitan los despliegues Git una vez validada la implementación; el JSON inicial de creación conserva la pausa usada durante la preparación.
+La zona y los certificados de ambos dominios quedaron activos el 11/12/2026 después del cambio de nameservers. Se verificó HTTPS 200 en la raíz y redirección 301 de WWW conservando ruta y query. Los despliegues Git están habilitados; el JSON inicial de creación conserva la pausa usada durante la preparación.
 
 ## GoDaddy: cambio de nameservers
 
@@ -39,6 +39,8 @@ El escaneo inicial del 11/12/2026 detectó en GoDaddy dos A de la raíz (`3.33.1
 ## Seguridad y redirecciones
 
 Ya se configuraron Always Use HTTPS y la regla 301 de `www` al dominio raíz, conservando ruta y query. La redirección excluye `/.well-known/` para permitir la validación y renovación de certificados. Se verificó la disponibilidad del Free Managed Ruleset y DDoS L7. Se mantiene la caché administrada; no hay Cache Everything ni analytics insertado.
+
+Después de activar la zona, Cloudflare intentó insertar su beacon automático de Web Analytics, bloqueado por la CSP de recursos locales. Se excluyó explícitamente esta zona mediante RUM: sitio `3e644ab248e74759a9f2c6c3bc7fbb57`, `auto_install=true`, `ruleset.enabled=false`. Esa combinación deshabilita la inserción automática; no ampliar la CSP para admitir el beacon. Ver el [procedimiento oficial de exclusión](https://blog.cloudflare.com/the-rum-diaries-enabling-web-analytics-by-default/#opting-out).
 
 La cuenta Cloudflare informó MFA desactivado durante la preparación. Activarlo desde el perfil y revisar también MFA de GitHub y GoDaddy. No se cambia ese ajuste de identidad de forma automática.
 

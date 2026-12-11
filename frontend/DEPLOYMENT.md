@@ -36,6 +36,8 @@ Agregar `--apply` solo para el alta inicial revisada. Son scripts de creación, 
 
 `public/_headers` se copia y completa durante el prerender: nosniff, referrer policy, DENY, cámara/micrófono/geolocalización deshabilitados y CSP con recursos locales. Solo los estilos admiten inline por compatibilidad con React. Los scripts usan archivos locales y hashes SHA-256 del JSON-LD exacto; no se habilitan `unsafe-inline` ni `unsafe-eval` para scripts. Conexiones de runtime, objetos, iframes y envío de formularios quedan bloqueados. No habilitar inyección de analytics u otros scripts sin revisar esta política.
 
+Revisar también el Web Analytics automático que Cloudflare puede activar al habilitar una zona Free. Para mantener el plan sin scripts externos, excluir la zona de RUM con su procedimiento de opt-out y verificar `ruleset.enabled=false` mediante `cf rum site-info get`. La configuración de analytics del proyecto Pages por sí sola no controla esa inyección de zona. Repetir la prueba CSP en el dominio propio una vez propagado el ajuste.
+
 Pages interpreta `_headers` en respuestas estáticas; Vite preview no lo hace. `tests/helpers/pages-server.mjs` permite comprobarlo localmente, pero el resultado definitivo debe verificarse en Pages. Ver [cabeceras de Pages](https://developers.cloudflare.com/pages/configuration/headers/).
 
 `public/404.html` produce una página accesible con regreso al inicio. Su presencia desactiva el fallback SPA de Pages: tanto `/ruta-inexistente` como `/api/v1/catalog` deben responder HTTP 404. Ver [servicio de archivos y 404](https://developers.cloudflare.com/pages/configuration/serving-pages/).
