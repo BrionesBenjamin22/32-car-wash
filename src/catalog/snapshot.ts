@@ -10,7 +10,7 @@ export const catalogSnapshot: CatalogProduct[] = [
   {
     id: 'combo-completo-32-car-wash-con-envio-gratis-1bglk',
     name: 'Combo exterior',
-    description: 'Todo para lavar la carrocería, secarla y darle un acabado satinado a los neumáticos. Incluye shampoo 32 Car Wash de 500 ml, gel revividor de neumáticos 32 Car Wash de 500 ml, aplicador para gel Laffite, guante manopla Laffite y paño de microfibra Laffite de 60 × 40 cm. Incluye envío gratis.',
+    description: 'Todo para lavar la carrocería, secarla y darle un acabado satinado a los neumáticos. Incluye shampoo 32 Car Wash de 500 ml, gel revividor de neumáticos 32 Car Wash de 500 ml, aplicador para gel Laffite, guante manopla Laffite y paño de microfibra Laffite de 60 × 40 cm. Incluye envío gratis en CABA y provincia de Buenos Aires.',
     image: '/images/exterior-combo-product.webp',
     images: ['/images/exterior-combo-product.webp', '/images/catalog/product-1.webp'],
     imageSourceUrls: ['https://dcdn-us.mitiendanube.com/stores/008/415/125/products/70d1996e-521d-4d7a-931f-58d3b2b7e087-93b404d96cad79c9d017966678903570-1024-1024.webp', 'https://dcdn-us.mitiendanube.com/stores/008/415/125/products/4a1faa9b-bbd6-4b26-be0f-ba60d010ae96-597423abe3f310057f17966678943099-1024-1024.webp'],

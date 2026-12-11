@@ -5,17 +5,18 @@ import type { CatalogProduct } from '../catalog/types'
 import { formatPrice } from '../catalog/format'
 import { Reveal } from './Reveal'
 
-export const HeroSection = memo(function HeroSection() {
+export const HeroSection = memo(function HeroSection({ product }: { product: CatalogProduct }) {
   return <section className="hero wrap" id="inicio" aria-labelledby="page-title">
     <div className="hero-copy">
       <p className="eyebrow hero-eyebrow">Limpieza · Mantenimiento · Detailing</p>
-      <h1 id="page-title">Porque cada detalle <span>cuenta.</span></h1>
-      <p className="hero-description">Productos de limpieza y detailing automotor para cuidar tu vehículo con calidad y rendimiento.</p>
-      <div className="hero-actions"><a className="btn orange" href="#productos">Explorar productos <span className="arrow" aria-hidden="true">↗</span></a><a className="text-link" href={links.shop}>Ir a la tienda online <span className="arrow" aria-hidden="true">↗</span></a></div>
-      <p className="hero-footnote"><span aria-hidden="true">01 —</span> El cuidado empieza en los detalles.</p>
+      <h1 id="page-title">Combo <span>exterior</span></h1>
+      <p className="hero-description">Shampoo, gel revividor, aplicador, manopla y microfibra para cuidar el exterior de tu vehículo. Envío gratis en CABA y provincia de Buenos Aires.</p>
+      <div className="hero-price"><strong>{formatPrice(product.price, product.currency)}</strong><span>{product.currency}</span></div>
+      <div className="hero-actions"><a className="btn orange" href={product.url || links.shop}>Comprar combo exterior <span className="arrow" aria-hidden="true">↗</span></a><a className="text-link" href="#productos">Explorar productos <span className="arrow" aria-hidden="true">↗</span></a></div>
+      <p className="hero-footnote"><span aria-hidden="true">01 —</span> Confirmá precio y disponibilidad en Tiendanube.</p>
     </div>
     <div className="hero-visual">
-      <picture><source media="(max-width: 700px)" srcSet="/images/hero-detailing-mobile.webp" /><img src="/images/hero-detailing.webp" srcSet="/images/hero-detailing-960.webp 960w, /images/hero-detailing.webp 1440w" sizes="(max-width: 700px) 100vw, 85vw" alt="Shampoo y gel revividor 32 CarWash junto a una rueda, con espuma y reflejos sobre el piso" width="1440" height="810" fetchPriority="high" /></picture>
+      <picture><img src="/images/exterior-combo-editorial.webp" srcSet="/images/exterior-combo-editorial-640.webp 640w, /images/exterior-combo-editorial.webp 1122w" sizes="(max-width: 700px) 100vw, 50vw" alt="Combo exterior 32 CarWash: shampoo, gel revividor, microfibra, manopla y aplicador sobre un auto" width="1122" height="1402" fetchPriority="high" /></picture>
       <span className="hero-caption">32 CARWASH / CUIDADO AUTOMOTOR</span>
     </div>
   </section>
@@ -64,9 +65,9 @@ export const FAQSection = memo(function FAQSection({ combo }: { combo: CatalogPr
       <details><summary>¿Cómo elijo el producto que necesito?</summary><p>Revisá la descripción y el uso indicado en la ficha de cada producto en la tienda. Si necesitás orientación, consultá por los canales oficiales de 32 CarWash.</p></details>
       <details><summary>¿Cómo se aplican los productos?</summary><p>Seguí las instrucciones del envase y las indicaciones específicas que figuran en la ficha de cada producto.</p></details>
       <details><summary>¿Qué cuidados debo tener al usarlos?</summary><p>Leé y seguí las precauciones del envase del producto antes de cada uso.</p></details>
-      <details><summary>¿Hay combos disponibles?</summary><p>Sí. El Combo exterior tiene un precio de referencia de {formatPrice(combo.price, combo.currency)} ARS, revisado el {catalogSnapshotCheckedLabel}. Incluye shampoo, gel revividor, aplicador, manopla y paño de microfibra. La tienda publica envío gratis para este combo. Confirmá precio y condiciones vigentes en <a href={combo.url || links.shop}>su ficha en Tiendanube</a>.</p></details>
+      <details><summary>¿Hay combos disponibles?</summary><p>Sí. El Combo exterior tiene un precio de referencia de {formatPrice(combo.price, combo.currency)} ARS, revisado el {catalogSnapshotCheckedLabel}. Incluye shampoo, gel revividor, aplicador, manopla y paño de microfibra. La tienda publica envío gratis en CABA y provincia de Buenos Aires. Confirmá precio y condiciones vigentes en <a href={combo.url || links.shop}>su ficha en Tiendanube</a>.</p></details>
       <details><summary>¿Dónde consulto los precios y las variantes?</summary><p>Los precios del catálogo son una referencia revisada el {catalogSnapshotCheckedLabel} y pueden cambiar. Confirmá el precio, las variantes y la disponibilidad en la ficha de la tienda online.</p></details>
-      <details><summary>¿Realizan envíos?</summary><p>Realizan envíos a todo el país. Consultá en la tienda online las condiciones, costos y plazos para tu localidad.</p></details>
+      <details><summary>¿Realizan envíos?</summary><p>Realizan envíos a todo el país. El envío gratis del Combo exterior aplica en CABA y provincia de Buenos Aires. Consultá en la tienda online las condiciones, costos y plazos para tu localidad.</p></details>
       <details><summary>¿Dónde puedo conocer más sobre la marca?</summary><p>Encontranos en Instagram: <a href={links.instagram}>@32carwash</a>.</p></details>
     </div>
   </section>

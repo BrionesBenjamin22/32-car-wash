@@ -5,13 +5,16 @@
 .hero-copy h1 { font-size: clamp(64px, 6.2vw, 92px); line-height: 1.02; letter-spacing: -.055em; max-width: 620px; text-wrap: initial; }
 .hero-copy h1 span { color: var(--color-accent); }
 .hero-description { max-width: 390px; margin-top: 24px; color: var(--color-text-muted); font-size: clamp(16px, 1.3vw, 18px); }
+.hero-price { display: flex; align-items: baseline; gap: 8px; margin-top: 24px; font-variant-numeric: tabular-nums; }
+.hero-price strong { font: 800 clamp(32px, 3vw, 44px)/1 var(--font-display); letter-spacing: -.04em; }
+.hero-price span { color: var(--color-text-muted); font-size: 11px; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 32px; }
 .hero-actions .text-link { font-size: 13px; }
 .hero-footnote { display: flex; gap: 16px; margin-top: 48px; color: var(--color-text-muted); font-size: 11px; }
 .hero-footnote > span { color: var(--color-accent); }
 .hero-visual { position: relative; align-self: stretch; min-height: 560px; overflow: hidden; border-radius: 6px; background: var(--color-surface); }
 .hero-visual picture, .hero-visual img { width: 100%; height: 100%; }
-.hero-visual img { position: absolute; inset: 0; object-fit: cover; object-position: 53% center; }
+.hero-visual img { position: absolute; inset: 0; object-fit: contain; object-position: center; }
 .hero-visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #08080780, transparent 23%); pointer-events: none; }
 .hero-caption { position: absolute; bottom: 20px; left: 24px; font-size: 9px; font-weight: 700; letter-spacing: .13em; color: white; z-index: 1; background: #080807b8; padding: 6px 8px; }
 
@@ -164,17 +167,18 @@
   .faq { gap: 5%; }
 }
 @media (max-width: 700px) {
-  .hero { display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding-block: 32px 24px; gap: 24px; }
+  .hero { display: flex; flex-direction: column; align-items: stretch; min-height: 0; padding-block: 20px 24px; gap: 16px; }
   .hero-copy { padding: 0; }
-  .hero-eyebrow { font-size: 10px; margin-bottom: 16px; }
+  .hero-eyebrow { font-size: 10px; margin-bottom: 8px; }
   .hero-copy h1 { font-size: clamp(40px, 11.9vw, 52px); max-width: 450px; line-height: 1.06; }
-  .hero-description { font-size: 15px; margin-top: 16px; max-width: 360px; }
-  .hero-actions { gap: 8px 20px; margin-top: 24px; }
+  .hero-description { font-size: 14px; line-height: 1.45; margin-top: 10px; max-width: 360px; }
+  .hero-price { margin-top: 12px; }
+  .hero-price strong { font-size: 34px; }
+  .hero-actions { gap: 8px 16px; margin-top: 12px; }
   .hero-actions .btn { font-size: 13px; gap: 16px; }
   .hero-actions .text-link { font-size: 12px; }
   .hero-footnote { display: none; }
-  .hero-visual { min-height: 0; aspect-ratio: 800 / 684; width: 100%; }
-  .hero-visual img { object-fit: contain; }
+  .hero-visual { min-height: 0; aspect-ratio: 4 / 3; width: 100%; }
   .hero-visual::after { display: none; }
   .hero-caption { bottom: 12px; left: 12px; font-size: 8px; }
   .benefits-grid { gap: 24px 16px; padding-block: 24px; }

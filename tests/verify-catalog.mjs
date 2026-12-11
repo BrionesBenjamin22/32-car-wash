@@ -78,10 +78,20 @@ try {
     await page.screenshot({ path: `${artifacts}/landing-${width}.png` })
     assert.equal(await page.locator('h1').count(), 1)
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex,follow', 'preview no indexable')
-    assert.equal(await page.locator('h1').innerText(), 'Porque cada detalle cuenta.')
+    assert.equal(await page.locator('h1').innerText(), 'Combo exterior')
     assert.equal(await page.getByRole('link', { name: 'Explorar productos', exact: true }).getAttribute('href'), '#productos')
+    const heroBuy = page.getByRole('link', { name: 'Comprar combo exterior' })
+    assert.equal(await heroBuy.getAttribute('href'), new URL(expectedProducts[0][2], shop).href)
+    assert.equal((await page.locator('.hero-price strong').innerText()).replace(/\s/g, ''), expectedProducts[0][1])
+    assert.match(await page.locator('.hero-visual img').getAttribute('src'), /exterior-combo-editorial\.webp$/)
+    if (width <= 390) {
+      const bounds = await heroBuy.boundingBox()
+      assert.ok(bounds.y + bounds.height <= height, `hero y precio visibles en primer viewport ${width}`)
+    }
     assert.equal(await page.locator('.header-cta').isVisible(), true, 'tienda siempre visible')
-    assert.match(await page.locator('.shipping-notice').innerText(), /Envío gratis en Combo exterior/)
+    assert.match(await page.locator('.shipping-notice').innerText(), /Envío gratis en CABA y provincia de Buenos Aires/)
+    assert.match(await page.locator('.shipping-tag').innerText(), /CABA y provincia de Buenos Aires/)
+    assert.match(await page.locator('#ayuda details').nth(3).textContent(), /envío gratis en CABA y provincia de Buenos Aires/)
     assert.equal(await page.locator('.product-grid').evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length), width > 1000 ? 3 : 2)
     const cards = page.locator('.product-card')
     assert.equal(await cards.count(), 6)
@@ -122,6 +132,8 @@ try {
     await page.getByRole('button', { name: 'Todos', exact: true }).click()
 
     if (width <= 900) {
+      assert.equal(await page.locator('.arrow:visible').count(), 0, 'flechas decorativas ocultas en móvil')
+      assert.equal(await page.locator('.mobile-nav a > span:visible').count(), 0, 'flechas del menú móvil ocultas')
       const menu = page.locator('.menu')
       await menu.click()
       assert.equal(await menu.getAttribute('aria-expanded'), 'true')
@@ -132,6 +144,7 @@ try {
       await page.locator('#mobileNav').getByRole('link', { name: 'Productos' }).click()
       assert.equal(await menu.getAttribute('aria-expanded'), 'false')
     }
+    if (width === 1920) assert.ok(await page.locator('.arrow:visible').count() > 0, 'flechas visibles en desktop')
 
     const range = page.getByRole('slider')
     console.log(`CHECK: ${width}px, filtros y navegación completos`)
@@ -189,6 +202,11 @@ try {
   }
 
   const reduced = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+  await reduced.goto(preview, { waitUntil: 'networkidle' })
+  const comboHref = await reduced.getByRole('link', { name: 'Comprar combo exterior' }).getAttribute('href')
+  await reduced.route(comboHref, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Producto interceptado</title>' }))
+  await reduced.getByRole('link', { name: 'Comprar combo exterior' }).click()
+  assert.equal(new URL(reduced.url()).pathname, new URL(comboHref).pathname, 'CTA navega a la ficha real del combo')
   await reduced.goto(preview, { waitUntil: 'networkidle' })
   assert.equal(await reduced.locator('h1').evaluate(node => getComputedStyle(node).animationName), 'none')
   assert.equal(await reduced.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto')

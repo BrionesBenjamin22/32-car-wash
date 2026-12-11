@@ -17,7 +17,7 @@ function App() {
     <a className="skip-link" href="#contenido">Saltar al contenido</a>
     <Header />
     <main id="contenido">
-      <HeroSection />
+      <HeroSection product={combo} />
       <BenefitsStrip />
       <section className="section wrap products" id="productos" aria-labelledby="products-title" tabIndex={-1}>
         <Reveal className="section-heading"><div><p className="eyebrow"><span className="section-number">01 /</span> Nuestros productos</p><h2 id="products-title">Elegí tu próximo detalle.</h2></div><p>Productos de marca propia y accesorios para acompañar cada cuidado.</p></Reveal>
