@@ -10,6 +10,8 @@ Landing comercial pública en React, TypeScript, Vite y CSS nativo. Dirección v
 
 El prerender agrega `data-analytics-enabled` solo a HTML de producción. GTM `GTM-TJ3RJGRT` y GA4 `G-39NTM0NXBQ` no se descargan hasta aceptar Analytics y solo se habilitan en `32carwash.com`; previews, localhost y rutas desconocidas quedan sin medición. La implementación encola Consent Mode v2, concede `analytics_storage` y mantiene denegados todos los permisos publicitarios. Al retirar la elección, deniega de nuevo el consentimiento, borra cookies propias `_ga*`, `_gid` y `_gat*` en el dominio y recarga.
 
+Los eventos `view_item`, `select_item` y `click_tiendanube` se documentan junto a sus parámetros y la configuración requerida de GTM/GA4 en [ANALYTICS.md](ANALYTICS.md). La configuración remota del contenedor debe verificarse por separado en Tag Assistant y GA4 DebugView.
+
 La política y el comportamiento técnico requieren revisión jurídica y validación en el contenedor GTM publicado. Confirmar en Tag Assistant que las etiquetas activas obedecen a Consent Mode y no introducen otras cargas antes de publicar cambios.
 
 ## Composición y responsabilidades

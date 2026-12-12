@@ -44,6 +44,18 @@ export async function startPagesServer({ port = 0, directory = 'dist' } = {}) {
   return { server, url: `http://127.0.0.1:${server.address().port}` }
 }
 
+export async function mapProductionOrigin(page, localUrl) {
+  await page.route('https://32carwash.com/**', async route => {
+    const requested = new URL(route.request().url())
+    const response = await fetch(`${localUrl}${requested.pathname}${requested.search}`)
+    await route.fulfill({
+      status: response.status,
+      headers: Object.fromEntries(response.headers.entries()),
+      body: Buffer.from(await response.arrayBuffer()),
+    })
+  })
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const port = Number(process.argv[process.argv.indexOf('--port') + 1])
   if (!Number.isInteger(port) || port <= 0) throw new Error('Indicar --port válido.')

@@ -3,6 +3,7 @@ import type { CatalogProduct } from '../catalog/types'
 import { formatPrice } from '../catalog/format'
 import { links } from '../data'
 import { Reveal } from './Reveal'
+import { trackTiendanubeClick } from '../analytics'
 
 export const FeaturedCombo = memo(function FeaturedCombo({ product }: { product: CatalogProduct }) {
   return <section className="featured-combo" id="combo" aria-labelledby="combo-title">
@@ -20,7 +21,7 @@ export const FeaturedCombo = memo(function FeaturedCombo({ product }: { product:
           <li>Microfibra Laffite <span>60 × 40 cm</span></li>
         </ul>
         <div className="combo-price"><strong>{formatPrice(product.price, product.currency)}</strong><span>{product.currency}</span><span className="shipping-tag"><strong>Envío gratis</strong><span>En CABA y provincia de Buenos Aires</span></span></div>
-        <a className="btn orange" href={product.url || links.shop}>Ver combo completo <span className="arrow" aria-hidden="true">↗</span></a>
+        <a className="btn orange" href={product.url || links.shop} onClick={() => trackTiendanubeClick(product, { section: 'combo', buttonLocation: 'ver_combo_completo' })}>Ver combo completo <span className="arrow" aria-hidden="true">↗</span></a>
         <p className="commercial-note">Confirmá precio, disponibilidad y condiciones de envío en la ficha de Tiendanube.</p>
       </div>
     </div>

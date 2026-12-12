@@ -48,7 +48,10 @@ export function saveConsent(choice: ConsentChoice): CookieConsent | null {
 }
 
 function analyticsAvailable() {
-  return document.documentElement.dataset.analyticsEnabled === 'true'
+  return typeof window !== 'undefined'
+    && window.location.protocol === 'https:'
+    && window.location.hostname === '32carwash.com'
+    && document.documentElement.dataset.analyticsEnabled === 'true'
 }
 
 function queueConsent(analytics: boolean) {
@@ -71,9 +74,9 @@ function queueConsent(analytics: boolean) {
 }
 
 export function enableAnalytics() {
-  if (!analyticsAvailable()) return
-  queueConsent(true)
+  if (!analyticsAvailable() || readConsent()?.analytics !== true) return
   if (document.querySelector(`script[data-consent-gtm="${privacyConfig.googleTagManagerId}"]`)) return
+  queueConsent(true)
   const script = document.createElement('script')
   window.dataLayer?.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
   script.async = true
@@ -83,7 +86,7 @@ export function enableAnalytics() {
 }
 
 export function disableAnalytics() {
-  if (analyticsAvailable() && window.gtag) {
+  if (analyticsAvailable() && window.gtag && readConsent()?.analytics !== true) {
     window.gtag('consent', 'update', {
       analytics_storage: 'denied',
       ad_storage: 'denied',
@@ -92,8 +95,9 @@ export function disableAnalytics() {
     })
   }
   for (const name of document.cookie.split(';').map(cookie => cookie.trim().split('=')[0]).filter(name => /^_ga(?:_|$)|^_gid$|^_gat(?:_|$)/.test(name))) {
-    document.cookie = `${name}=; Max-Age=0; path=/; SameSite=Lax`
-    document.cookie = `${name}=; Max-Age=0; path=/; domain=.32carwash.com; SameSite=Lax`
+    for (const domain of ['', '; domain=32carwash.com', '; domain=.32carwash.com']) {
+      document.cookie = `${name}=; Max-Age=0; path=/; SameSite=Lax${domain}`
+    }
   }
 }
 

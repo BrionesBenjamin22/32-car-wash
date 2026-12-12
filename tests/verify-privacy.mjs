@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { chromium } from 'playwright'
-import { startPagesServer } from './helpers/pages-server.mjs'
+import { mapProductionOrigin, startPagesServer } from './helpers/pages-server.mjs'
 
 async function run(command, args, env = process.env) {
   await new Promise((done, reject) => {
@@ -29,10 +29,12 @@ try {
   for (const mode of ['production', 'preview']) {
     await build(mode)
     const { server, url } = await startPagesServer()
+    const baseUrl = 'https://32carwash.com'
     try {
       const failures = []
       const violations = []
       const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } })
+      await mapProductionOrigin(page, url)
       const googleRequests = []
       await page.route('https://www.googletagmanager.com/**', route => {
         googleRequests.push(route.request().url())
@@ -43,7 +45,7 @@ try {
       page.on('pageerror', error => failures.push(error.message))
       page.on('console', message => { if (message.type() === 'error') failures.push(message.text()) })
 
-      const homeResponse = await page.goto(url, { waitUntil: 'networkidle' })
+      const homeResponse = await page.goto(baseUrl, { waitUntil: 'networkidle' })
       assert.equal(homeResponse.status(), 200)
       assert.equal(await page.locator('.cookie-banner').count(), 1, 'primera visita muestra preferencias')
       assert.deepEqual(googleRequests, [], 'Analytics se bloquea antes de aceptar')
@@ -128,26 +130,29 @@ try {
       await page.close()
 
       const expired = await browser.newPage()
+      await mapProductionOrigin(expired, url)
       await expired.addInitScript(() => localStorage.setItem('32carwash-cookie-consent', JSON.stringify({ version: 1, decidedAt: '2020-01-01T00:00:00.000Z', expiresAt: '2020-02-01T00:00:00.000Z', necessary: true, analytics: true, advertising: false })))
       const expiredLoads = []
       await expired.route('https://www.googletagmanager.com/**', route => { expiredLoads.push(route.request().url()); return route.fulfill({ body: '' }) })
-      await expired.goto(url, { waitUntil: 'networkidle' })
+      await expired.goto(baseUrl, { waitUntil: 'networkidle' })
       assert.equal(await expired.locator('.cookie-banner').count(), 1, 'consentimiento vencido solicita otra decisión')
       assert.deepEqual(expiredLoads, [], 'consentimiento vencido no habilita Analytics')
       await expired.close()
 
       const noStorage = await browser.newPage()
+      await mapProductionOrigin(noStorage, url)
       await noStorage.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('storage unavailable') } })
       const storageLoads = []
       await noStorage.route('https://www.googletagmanager.com/**', route => { storageLoads.push(route.request().url()); return route.fulfill({ body: '' }) })
-      await noStorage.goto(url, { waitUntil: 'networkidle' })
+      await noStorage.goto(baseUrl, { waitUntil: 'networkidle' })
       await noStorage.getByRole('button', { name: 'Aceptar todas', exact: true }).click()
       await noStorage.waitForTimeout(100)
       assert.deepEqual(storageLoads, [], 'si localStorage falla Analytics sigue bloqueado')
       await noStorage.close()
 
       const noJs = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 800 } })
-      await noJs.goto(`${url}/privacidad`, { waitUntil: 'networkidle' })
+      await mapProductionOrigin(noJs, url)
+      await noJs.goto(`${baseUrl}/privacidad`, { waitUntil: 'networkidle' })
       assert.equal(await noJs.locator('h1').innerText(), 'Política de privacidad')
       assert.equal(await noJs.locator('.cookie-banner').count(), 1)
       assert.equal(await noJs.locator('a[href="/"]').count(), 1)

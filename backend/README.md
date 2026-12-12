@@ -24,6 +24,10 @@ Una futura integración exige un proyecto específico: contrato versionado, resp
 
 No existe un backend para el consentimiento ni para la política de privacidad. El frontend centraliza el contacto y la versión de política y conserva preferencias únicamente en `localStorage`; si el navegador no puede escribir, Analytics permanece desactivado. Los derechos y consultas se canalizan al correo publicado. La política explica el procesamiento del alojamiento, proveedores, cookies y enlaces externos sin afirmar que haya una API propia.
 
+## Eventos de analítica
+
+Este proyecto no tiene receptor de eventos, base de datos ni endpoints de analítica. El frontend autorizado por consentimiento entrega `view_item`, `select_item` y `click_tiendanube` al `dataLayer` de GTM/GA4 únicamente en el dominio de producción. No se instrumentan ventas ni datos personales. Alcance, parámetros y configuración remota de GTM/GA4 están documentados en `frontend/ANALYTICS.md`; la validación remota requiere acceso a Tag Assistant y DebugView y no cambia la arquitectura estática.
+
 GTM y GA4 se descargan solamente después de otorgar consentimiento analítico en el dominio de producción. El estado publicitario permanece denegado. `public/_headers` permite los destinos de Analytics solo en la CSP de producción; previews mantienen `connect-src 'none'`. No se inyectan iframes ni se procesa consentimiento en servidores, Functions o Workers. Las pruebas de privacidad interceptan la solicitud a GTM para no generar tráfico real de medición.
 
 El prerender genera la portada y un HTML en dist/productos por cada producto. Pages sirve las rutas sin extensión. El build falla ante fichas faltantes o rutas repetidas. No se agregan endpoints ni credenciales.

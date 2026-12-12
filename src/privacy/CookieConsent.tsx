@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { disableAnalytics, enableAnalytics, readConsent, saveConsent, type ConsentChoice, type CookieConsent as StoredConsent } from './consent'
 import { privacyConfig } from './config'
+import { trackCurrentProductView } from '../analytics'
 import './cookie-consent.css'
 
 export function CookieConsent() {
@@ -17,7 +18,10 @@ export function CookieConsent() {
     const timer = window.setTimeout(() => {
       const current = readConsent()
       setConsent(current)
-      if (current?.analytics) enableAnalytics()
+      if (current?.analytics) {
+        enableAnalytics()
+        trackCurrentProductView()
+      } else disableAnalytics()
     }, 0)
     return () => {
       window.clearTimeout(timer)
@@ -40,10 +44,12 @@ export function CookieConsent() {
     }
     setConsent(saved)
     setConfiguring(false)
-    if (saved?.analytics) enableAnalytics()
-    else if (previous?.analytics) {
+    if (saved.analytics) {
+      enableAnalytics()
+      trackCurrentProductView()
+    } else {
       disableAnalytics()
-      window.location.reload()
+      if (previous?.analytics) window.location.reload()
     }
   }
 
