@@ -4,6 +4,8 @@ Landing comercial pública en React, TypeScript, Vite y CSS nativo. Dirección v
 
 ## Composición y responsabilidades
 
+La cabecera y el pie comparten `public/images/logo.webp` (460 × 134 px, WebP sin pérdida con canal alfa). Al reemplazarlo, conservá la transparencia entre las letras y verificá los bordes sobre `#080807` y `#111110`. Ambos enlaces apuntan a `#inicio` y se anuncian como «32 CarWash, inicio».
+
 `src/App.tsx` compone aviso/header, hero, beneficios, catálogo, combo exterior, categorías, resultados, marca, FAQ, cierre y footer. Mantiene únicamente la categoría seleccionada y obtiene combo/revividor del snapshot por su categoría. El hero recibe el Combo exterior del snapshot y presenta precio, contenido, imagen prioritaria y enlace directo a Tiendanube; conserva el acceso secundario al catálogo.
 
 | Archivo | Responsabilidad |
