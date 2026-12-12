@@ -9,10 +9,10 @@ Landing comercial pública en React, TypeScript, Vite y CSS nativo. Dirección v
 | Archivo | Responsabilidad |
 | --- | --- |
 | `src/components/Header.tsx` | Header sticky, aviso de envío gratis en CABA y provincia de Buenos Aires, tienda visible en móvil, menú desplegable con Escape y cierre al navegar/cambiar a desktop. |
-| `src/components/LandingSections.tsx` | Hero, beneficios SVG, categorías 7/5, identidad, FAQ nativas y cierre. Las categorías seleccionan Lavado/Neumáticos y navegan a `#productos`; con teclas modificadoras preservan la navegación nativa. |
+| `src/components/LandingSections.tsx` | Hero, beneficios SVG, categorías 7/5, identidad, FAQ nativas y cierre. El hero destaca el envío gratis junto al precio en desktop y debajo en móvil. Las categorías seleccionan Lavado/Neumáticos y navegan a `#productos`; con teclas modificadoras preservan la navegación nativa. |
 | `src/components/ProductGrid.tsx` | Todos/Combos/Lavado/Accesorios/Neumáticos, recuento anunciado y grilla completa: tres columnas en desktop, dos hasta 1000 px y una debajo de 350 px. Reemplaza `CatalogCarousel.tsx`. |
 | `src/components/ProductCard.tsx` | Foto sin mezcla de color, categoría, nombre completo, precio ARS y enlace individual siempre visible. No se inventan promociones. |
-| `src/components/FeaturedCombo.tsx` | Foto editorial, contenido comercial confirmado, precio recibido desde el mismo snapshot y zona del envío gratis. |
+| `src/components/FeaturedCombo.tsx` | Foto editorial, contenido comercial confirmado, precio recibido desde el mismo snapshot y envío gratis resaltado con cobertura en una segunda línea. |
 | `src/components/ResultsComparator.tsx` | Dos recortes alineados aproximadamente, range nativo con teclado/mouse/touch y `touch-action: pan-y`. Inicia al 50%; la imagen original completa funciona sin JavaScript. |
 | `src/components/Reveal.tsx` | IntersectionObserver de una sola ejecución; el contenido es visible de forma predeterminada, también sin JS/observer y con movimiento reducido. |
 | `src/components/SiteFooter.tsx` | Marca, navegación, información comercial e Instagram. Omite redes sin URL confirmada. Icono Instagram de Font Awesome Free, licencia CC BY 4.0, Fonticons. |

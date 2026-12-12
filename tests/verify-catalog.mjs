@@ -83,14 +83,28 @@ try {
     const heroBuy = page.getByRole('link', { name: 'Comprar combo exterior' })
     assert.equal(await heroBuy.getAttribute('href'), new URL(expectedProducts[0][2], shop).href)
     assert.equal((await page.locator('.hero-price strong').innerText()).replace(/\s/g, ''), expectedProducts[0][1])
+    const heroShipping = page.locator('.hero-shipping')
+    assert.equal(await heroShipping.locator('strong').innerText(), 'ENVÍO GRATIS')
+    assert.equal(await heroShipping.locator('span').innerText(), 'En CABA y toda la provincia de Buenos Aires')
+    assert.equal(await heroShipping.locator('a').count(), 0, 'aviso de envío informativo, sin interacción')
     assert.match(await page.locator('.hero-visual img').getAttribute('src'), /exterior-combo-editorial\.webp$/)
     if (width <= 390) {
-      const bounds = await heroBuy.boundingBox()
-      assert.ok(bounds.y + bounds.height <= height, `hero y precio visibles en primer viewport ${width}`)
+      const priceBounds = await page.locator('.hero-price').boundingBox()
+      const shippingBounds = await heroShipping.boundingBox()
+      const buyBounds = await heroBuy.boundingBox()
+      assert.ok(shippingBounds.y >= priceBounds.y + priceBounds.height, `envío debajo del precio en ${width}`)
+      assert.ok(buyBounds.y >= shippingBounds.y + shippingBounds.height, `CTA debajo del aviso en ${width}`)
+      assert.ok(buyBounds.y + buyBounds.height <= height, `precio, envío y CTA visibles en primer viewport ${width}`)
+    } else if (width > 700) {
+      const priceBounds = await page.locator('.hero-price').boundingBox()
+      const shippingBounds = await heroShipping.boundingBox()
+      assert.ok(Math.abs(priceBounds.y - shippingBounds.y) < 30, `precio y envío destacados juntos en desktop ${width}`)
     }
     assert.equal(await page.locator('.header-cta').isVisible(), true, 'tienda siempre visible')
     assert.match(await page.locator('.shipping-notice').innerText(), /Envío gratis en CABA y provincia de Buenos Aires/)
-    assert.match(await page.locator('.shipping-tag').innerText(), /CABA y provincia de Buenos Aires/)
+    assert.equal(await page.locator('.shipping-tag strong').innerText(), 'Envío gratis')
+    assert.equal(await page.locator('.shipping-tag > span').innerText(), 'En CABA y provincia de Buenos Aires')
+    assert.equal(await page.locator('.shipping-tag strong').evaluate(node => getComputedStyle(node).fontSize), '14px')
     assert.match(await page.locator('#ayuda details').nth(3).textContent(), /envío gratis en CABA y provincia de Buenos Aires/)
     assert.equal(await page.locator('.product-grid').evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length), width > 1000 ? 3 : 2)
     const cards = page.locator('.product-card')
@@ -104,8 +118,9 @@ try {
       assert.equal((await card.locator('.price-block strong').innerText()).replace(/\s/g, ''), price)
       assert.equal(new URL(await card.locator('.product-detail').getAttribute('href')).pathname, slug)
       assert.equal(await card.locator('.product-detail').getAttribute('target'), '_blank')
+
     }
-    assert.equal((await page.locator('.combo-price strong').innerText()).replace(/\s/g, ''), expectedProducts[0][1])
+    assert.equal((await page.locator('.combo-price > strong').innerText()).replace(/\s/g, ''), expectedProducts[0][1])
     assert.equal(await page.locator('.combo-copy > .btn').getAttribute('href'), new URL(expectedProducts[0][2], shop).href)
     assert.equal(await page.locator('.results-heading > .text-link').getAttribute('href'), new URL(expectedProducts[5][2], shop).href)
 

@@ -10,8 +10,11 @@ export const HeroSection = memo(function HeroSection({ product }: { product: Cat
     <div className="hero-copy">
       <p className="eyebrow hero-eyebrow">Limpieza · Mantenimiento · Detailing</p>
       <h1 id="page-title">Combo <span>exterior</span></h1>
-      <p className="hero-description">Shampoo, gel revividor, aplicador, manopla y microfibra para cuidar el exterior de tu vehículo. Envío gratis en CABA y provincia de Buenos Aires.</p>
-      <div className="hero-price"><strong>{formatPrice(product.price, product.currency)}</strong><span>{product.currency}</span></div>
+      <p className="hero-description">Shampoo, gel revividor, aplicador, manopla y microfibra para cuidar el exterior de tu vehículo.</p>
+      <div className="hero-offer">
+        <div className="hero-price"><strong>{formatPrice(product.price, product.currency)}</strong><span>{product.currency}</span></div>
+        <div className="hero-shipping"><strong>ENVÍO GRATIS</strong><span>En CABA y toda la provincia de Buenos Aires</span></div>
+      </div>
       <div className="hero-actions"><a className="btn orange" href={product.url || links.shop}>Comprar combo exterior <span className="arrow" aria-hidden="true">↗</span></a><a className="text-link" href="#productos">Explorar productos <span className="arrow" aria-hidden="true">↗</span></a></div>
       <p className="hero-footnote"><span aria-hidden="true">01 —</span> Confirmá precio y disponibilidad en Tiendanube.</p>
     </div>
