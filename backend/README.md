@@ -22,6 +22,8 @@ Una futura integración exige un proyecto específico: contrato versionado, resp
 
 ## Publicación SEO estática
 
+El build de producción permite en la CSP los scripts e iframe de www.googletagmanager.com y los destinos de medición de Google Analytics para imágenes y conexiones. Se mantienen los hashes del JSON-LD. Las previews conservan connect-src 'none' y no cargan el contenedor. La integración usa identificadores públicos y no agrega secretos, endpoints ni almacenamiento del lado servidor. Las pruebas de publicación interceptan GTM para evitar tráfico de prueba.
+
 El prerender genera la portada y un HTML en dist/productos por cada producto. Pages sirve las rutas sin extensión. El build falla ante fichas faltantes o rutas repetidas. No se agregan endpoints ni credenciales.
 
 En producción, el sitemap incluye las siete rutas canónicas. La portada declara Organization, WebSite e ItemList. Cada ficha declara Product y BreadcrumbList sin Offer porque el stock y el precio del snapshot no se sincronizan. La CSP incorpora los hashes de los bloques JSON-LD generados. Preview conserva noindex tanto en HTML como en cabeceras y omite sitemap y JSON-LD.

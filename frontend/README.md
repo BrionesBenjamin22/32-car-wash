@@ -1,6 +1,12 @@
 # Frontend 32 CarWash
 
-Landing comercial pública en React, TypeScript, Vite y CSS nativo. Dirección visual Automotive Editorial Commerce: fotografía real, composición editorial asimétrica, catálogo ordenado y contraste oscuro/crema. Compra y confirmación de condiciones exclusivamente en Tiendanube. No hay carrito, checkout local, seguimiento externo ni sincronización automática.
+Landing comercial pública en React, TypeScript, Vite y CSS nativo. Dirección visual Automotive Editorial Commerce: fotografía real, composición editorial asimétrica, catálogo ordenado y contraste oscuro/crema. Compra y confirmación de condiciones exclusivamente en Tiendanube. No hay carrito, checkout local ni sincronización automática.
+
+## Google Tag Manager y Analytics
+
+El prerender incluye el contenedor público `GTM-TJ3RJGRT` en la portada y las seis fichas solo en producción. El cargador asíncrono de `public/tag-manager.js` inicia dataLayer fuera de React. Sin JavaScript se incluye el iframe de GTM. El contenedor publicado configura GA4 para `G-39NTM0NXBQ`. Evitar una segunda instalación directa de gtag.js.
+
+Los cambios de etiquetas y activadores se administran desde GTM. El sitio no incorpora un gestor de consentimiento. Revisar los permisos de medición y la información de privacidad antes de publicar. Después del despliegue, verificar en tiempo real una vista por navegación y validar los clics salientes con la medición mejorada. Una salida a Tiendanube no confirma una venta.
 
 ## Composición y responsabilidades
 

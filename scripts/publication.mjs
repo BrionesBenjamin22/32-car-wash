@@ -25,5 +25,11 @@ export function publicationHeaders(template, html, indexable) {
     })
   if (!template.includes('__JSON_LD_HASHES__')) throw new Error('Falta el marcador CSP para JSON-LD.')
   const headers = template.replace('__JSON_LD_HASHES__', [...new Set(hashes)].join(' '))
-  return indexable ? headers : `${headers}\n/*\n  X-Robots-Tag: noindex, follow\n`
+  if (!indexable) return `${headers}\n/*\n  X-Robots-Tag: noindex, follow\n`
+  const manager = 'https://www.googletagmanager.com'
+  const analytics = 'https://*.google-analytics.com https://*.analytics.google.com'
+  return headers
+    .replace("script-src 'self'", `script-src 'self' ${manager}`)
+    .replace("img-src 'self'", `img-src 'self' ${manager} ${analytics}`)
+    .replace("connect-src 'none'", `connect-src ${manager} ${analytics}; frame-src ${manager}`)
 }

@@ -22,6 +22,7 @@ try {
   const env = { ...loadEnv('production', root, ''), ...process.env }
   const { origin, indexable } = publicationConfig(env)
   const site = origin + '/'
+  const container = 'GTM-TJ3RJGRT'
   const pages = new Map()
   const schema = (type, properties) => ({ '@context': 'https://schema.org', '@type': type, ...properties })
   const entry = (name, item, position) => ({ '@type': 'ListItem', position, name, item })
@@ -63,6 +64,12 @@ try {
         .replace(/<meta name="description".*?>/, '<meta name="description" content="' + escape(description) + '" />')
         .replace(/<link rel="preload" as="image".*?>/g, '')
         .replace(/<script [^>]*src="[^"]+"[^>]*><\/script>/g, '')
+    }
+    if (indexable) {
+      html = html.replace('</title>', `</title>
+    <script async src="/tag-manager.js" data-container="${container}"></script>`)
+        .replace('<body>', `<body>
+    <noscript><iframe title="Google Tag Manager" src="https://www.googletagmanager.com/ns.html?id=${container}" width="0" height="0" hidden></iframe></noscript>`)
     }
     const rendered = renderToString(detail ? createElement(ProductPage, { detail }) : createElement(App))
     const marker = '<!-- prerendered by scripts/prerender.mjs -->'

@@ -32,11 +32,19 @@ try {
       const violations = []
       const failures = []
       const page = await browser.newPage()
+      const containerUrl = 'https://www.googletagmanager.com/gtm.js?id=GTM-TJ3RJGRT'
+      const loads = []
+      await page.route('https://www.googletagmanager.com/**', route => {
+        loads.push(route.request().url())
+        return route.fulfill({ contentType: 'application/javascript', body: '' })
+      })
       await page.exposeFunction('recordCspViolation', value => violations.push(value))
       await page.addInitScript(() => document.addEventListener('securitypolicyviolation', event => window.recordCspViolation(`${event.violatedDirective}: ${event.blockedURI}`)))
       page.on('pageerror', error => failures.push(error.message))
       page.on('console', message => { if (message.type() === 'error') failures.push(message.text()) })
       const response = await page.goto(url, { waitUntil: 'networkidle' })
+      assert.deepEqual(loads, mode === 'production' ? [containerUrl] : [])
+      assert.equal(await page.evaluate(() => window.dataLayer?.filter(item => item.event === 'gtm.js').length ?? 0), loads.length)
       const headers = response.headers()
       assert.equal(headers['x-content-type-options'], 'nosniff')
       assert.equal(headers['x-frame-options'], 'DENY')
@@ -49,9 +57,12 @@ try {
       const cards = await page.locator('.product-image').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')))
       assert.equal(new Set(cards).size, 6)
       const detailPage = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 360, height: 800 } })
+      await detailPage.route('https://www.googletagmanager.com/**', route => route.fulfill({ body: '' }))
       for (const path of cards) {
         const result = await detailPage.goto(new URL(path, url).href)
         assert.equal(result.status(), 200)
+        assert.equal(await detailPage.locator('script[data-container="GTM-TJ3RJGRT"]').count(), mode === 'production' ? 1 : 0)
+        assert.equal(await detailPage.locator('noscript iframe').count(), mode === 'production' ? 1 : 0)
         const canonical = 'https://32carwash.com' + path
         assert.equal(await detailPage.locator('link[rel="canonical"]').getAttribute('href'), canonical)
         assert.equal(await detailPage.locator('meta[property="og:url"]').getAttribute('content'), canonical)
@@ -107,6 +118,7 @@ try {
       assert.deepEqual(failures, [], 'sin errores del navegador')
       await page.close()
       const noJs = await browser.newPage({ javaScriptEnabled: false })
+      await noJs.route('https://www.googletagmanager.com/**', route => route.fulfill({ body: '' }))
       await noJs.goto(url, { waitUntil: 'networkidle' })
       assert.equal(await noJs.locator('.product-card').count(), 6)
       assert.equal(await noJs.locator('h1').count(), 1)
