@@ -20,10 +20,12 @@ Antes de eliminar la implementación se ejecutaron satisfactoriamente sus 10 pru
 
 Una futura integración exige un proyecto específico: contrato versionado, responsabilidades separadas, credenciales de servidor con permisos mínimos, validación de respuestas del proveedor, límites de consumo, caché, auditoría, pruebas y adaptador compatible con el entorno elegido. No reactivar un endpoint mediante un fallback de la landing ni asumir que existe el contrato anterior.
 
-## Publicación SEO estática
+## Privacidad y publicación estática
 
-El build de producción permite en la CSP los scripts e iframe de www.googletagmanager.com y los destinos de medición de Google Analytics para imágenes y conexiones. Se mantienen los hashes del JSON-LD. Las previews conservan connect-src 'none' y no cargan el contenedor. La integración usa identificadores públicos y no agrega secretos, endpoints ni almacenamiento del lado servidor. Las pruebas de publicación interceptan GTM para evitar tráfico de prueba.
+No existe un backend para el consentimiento ni para la política de privacidad. El frontend centraliza el contacto y la versión de política y conserva preferencias únicamente en `localStorage`; si el navegador no puede escribir, Analytics permanece desactivado. Los derechos y consultas se canalizan al correo publicado. La política explica el procesamiento del alojamiento, proveedores, cookies y enlaces externos sin afirmar que haya una API propia.
+
+GTM y GA4 se descargan solamente después de otorgar consentimiento analítico en el dominio de producción. El estado publicitario permanece denegado. `public/_headers` permite los destinos de Analytics solo en la CSP de producción; previews mantienen `connect-src 'none'`. No se inyectan iframes ni se procesa consentimiento en servidores, Functions o Workers. Las pruebas de privacidad interceptan la solicitud a GTM para no generar tráfico real de medición.
 
 El prerender genera la portada y un HTML en dist/productos por cada producto. Pages sirve las rutas sin extensión. El build falla ante fichas faltantes o rutas repetidas. No se agregan endpoints ni credenciales.
 
-En producción, el sitemap incluye las siete rutas canónicas. La portada declara Organization, WebSite e ItemList. Cada ficha declara Product y BreadcrumbList sin Offer porque el stock y el precio del snapshot no se sincronizan. La CSP incorpora los hashes de los bloques JSON-LD generados. Preview conserva noindex tanto en HTML como en cabeceras y omite sitemap y JSON-LD.
+En producción, el sitemap incluye la portada, `/privacidad` y las seis fichas canónicas. La portada declara Organization, WebSite e ItemList; privacidad no declara schema de producto. Cada ficha declara Product y BreadcrumbList sin Offer porque el stock y el precio del snapshot no se sincronizan. La CSP incorpora los hashes de los bloques JSON-LD generados. Preview conserva noindex tanto en HTML como en cabeceras y omite sitemap y JSON-LD.

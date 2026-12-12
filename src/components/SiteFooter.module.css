@@ -8,7 +8,10 @@
 .navLinks a, .shop, .social { min-height: 44px; display: flex; align-items: center; width: fit-content; gap: 8px; }
 .navLinks a:hover, .shop:hover, .social:hover { color: var(--color-accent); }
 .note { margin-top: 4px; font-size: 13px; line-height: 1.5; }
+.privacy { display: flex; gap: 24px; margin-top: 32px; }
+.privacy a, .privacy button { min-height: 44px; display: inline-flex; align-items: center; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.privacy a:hover, .privacy button:hover { color: var(--color-accent); }
 .icon { width: 18px; height: 18px; fill: currentColor; stroke: none; }
 .bottom { display: flex; justify-content: space-between; gap: 16px; border-top: 1px solid var(--color-border); margin-top: 48px; padding-top: 24px; font-size: 12px; }
 @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; gap: 32px 48px; } }
-@media (max-width: 500px) { .footer { padding-top: 48px; } .grid { gap: 32px 16px; } .identity { grid-column: 1 / -1; display: flex; gap: 24px; align-items: center; padding-bottom: 24px; border-bottom: 1px solid var(--color-border); } .identity p { margin: 0; font-size: 13px; } .identity img { width: 124px; } .bottom { flex-direction: column; margin-top: 32px; gap: 8px; } }
+@media (max-width: 500px) { .footer { padding-top: 48px; } .grid { gap: 32px 16px; } .identity { grid-column: 1 / -1; display: flex; gap: 24px; align-items: center; padding-bottom: 24px; border-bottom: 1px solid var(--color-border); } .identity p { margin: 0; font-size: 13px; } .identity img { width: 124px; } .privacy { flex-direction: column; gap: 0; margin-top: 24px; } .bottom { flex-direction: column; margin-top: 32px; gap: 8px; } }

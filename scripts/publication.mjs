@@ -31,5 +31,5 @@ export function publicationHeaders(template, html, indexable) {
   return headers
     .replace("script-src 'self'", `script-src 'self' ${manager}`)
     .replace("img-src 'self'", `img-src 'self' ${manager} ${analytics}`)
-    .replace("connect-src 'none'", `connect-src ${manager} ${analytics}; frame-src ${manager}`)
+    .replace("connect-src 'none'", `connect-src ${manager} ${analytics}`)
 }

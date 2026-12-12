@@ -7,10 +7,19 @@ import { FeaturedCombo } from './components/FeaturedCombo'
 import { ResultsComparator } from './components/ResultsComparator'
 import { SiteFooter } from './components/SiteFooter'
 import { Reveal } from './components/Reveal'
+import { CookieConsent } from './privacy/CookieConsent'
+import { PrivacyPage } from './privacy/PrivacyPage'
+import { details } from './catalog/details'
+import { ProductPage } from './components/ProductPage'
 import './components/landing-sections.css'
 
 function App() {
   const [filter, setFilter] = useState('Todos')
+  if (typeof window !== 'undefined' && window.location.pathname === '/privacidad') return <PrivacyPage />
+  if (typeof window !== 'undefined') {
+    const productDetail = details.find(detail => detail.path === window.location.pathname)
+    if (productDetail) return <ProductPage detail={productDetail} />
+  }
   const combo = catalogSnapshot.find(product => product.categories.includes('Combos'))!
   const tireGel = catalogSnapshot.find(product => product.categories.includes('Neumáticos'))!
   return <>
@@ -31,6 +40,7 @@ function App() {
       <CommercialCTA />
     </main>
     <SiteFooter />
+    <CookieConsent />
   </>
 }
 

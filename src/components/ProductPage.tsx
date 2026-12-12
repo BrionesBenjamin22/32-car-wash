@@ -1,11 +1,14 @@
 import { purchaseUrl, details, type Detail } from '../catalog/details'
 import { formatPrice } from '../catalog/format'
 import { catalogSnapshotCheckedLabel } from '../catalog/snapshot'
+import { SiteFooter } from './SiteFooter'
+import { CookieConsent } from '../privacy/CookieConsent'
 import './product-page.css'
 
 export function ProductPage({ detail }: { detail: Detail }) {
   const { product, title, tip, related } = detail
-  return <main className="wrap product-page">
+  return <>
+  <main className="wrap product-page">
     <nav aria-label="Ruta de navegación"><a href="/">32 CarWash</a> / <a href="/#productos">Productos</a> / {title}</nav>
     <article>
       {product.image && <img src={product.image} alt={product.name} fetchPriority="high" />}
@@ -25,4 +28,7 @@ export function ProductPage({ detail }: { detail: Detail }) {
       <li key={item.path}><a href={item.path}>{item.title}</a></li>)}</ul>
     <a href="/#productos">← Volver al catálogo</a>
   </main>
+  <SiteFooter />
+  <CookieConsent />
+  </>
 }

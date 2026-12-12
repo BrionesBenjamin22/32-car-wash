@@ -73,6 +73,7 @@ try {
     page.on('pageerror', error => failures.push(`pageerror ${width}: ${error.message}`))
     page.on('console', message => { if (message.type() === 'error') failures.push(`console ${width}: ${message.text()}`) })
     await page.goto(preview, { waitUntil: 'networkidle' })
+    if (await page.locator('.cookie-banner').count()) await page.getByRole('button', { name: 'Rechazar opcionales', exact: true }).click()
     console.log(`CHECK: ${width}x${height}, página cargada`)
     await settle(page)
     await page.screenshot({ path: `${artifacts}/landing-${width}.png` })
@@ -160,6 +161,7 @@ try {
     const linkIssues = await page.locator('a').evaluateAll(anchors => anchors.flatMap(anchor => {
       const href = anchor.getAttribute('href')
       if (href.startsWith('#')) return document.getElementById(href.slice(1)) ? [] : [`missing target ${href}`]
+      if (href === '/privacidad') return []
       if (/^\/productos\/[a-z0-9-]+$/.test(href)) return []
       const url = new URL(href)
       return url.protocol === 'https:' && ['tiendadefelipekaisser.mitiendanube.com', 'www.instagram.com'].includes(url.hostname) ? [] : [`unexpected URL ${href}`]

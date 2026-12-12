@@ -18,30 +18,31 @@ try {
   const { default: App } = await vite.ssrLoadModule('/src/App.tsx')
   const { details } = await vite.ssrLoadModule('/src/catalog/details.ts')
   const { ProductPage } = await vite.ssrLoadModule('/src/components/ProductPage.tsx')
+  const { PrivacyPage } = await vite.ssrLoadModule('/src/privacy/PrivacyPage.tsx')
   const template = await readFile(resolve(root, 'dist/index.html'), 'utf8')
   const env = { ...loadEnv('production', root, ''), ...process.env }
   const { origin, indexable } = publicationConfig(env)
   const site = origin + '/'
-  const container = 'GTM-TJ3RJGRT'
   const pages = new Map()
   const schema = (type, properties) => ({ '@context': 'https://schema.org', '@type': type, ...properties })
   const entry = (name, item, position) => ({ '@type': 'ListItem', position, name, item })
   const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
   await mkdir(resolve(root, 'dist/productos'), { recursive: true })
-  for (const detail of [null, ...details]) {
+  for (const detail of [null, ...details, { path: '/privacidad', privacy: true }]) {
     const path = detail?.path || '/'
+    const isPrivacy = detail?.privacy === true
     if (pages.has(path)) throw new Error('URL repetida: ' + path)
     const url = origin + path
-    const title = detail ? detail.title + ' | 32 CarWash' : template.match(/<title>(.*?)<\/title>/)[1]
-    const description = detail?.summary || template.match(/name="description" content="([^"]+)"/)[1]
-    const image = origin + (detail?.product.image || '/social-card.png')
-    const alt = detail?.product.name || '32 CarWash · Productos para el cuidado automotor'
-    const data = detail ? [
+    const title = isPrivacy ? 'Política de privacidad | 32 CarWash' : detail ? detail.title + ' | 32 CarWash' : template.match(/<title>(.*?)<\/title>/)[1]
+    const description = isPrivacy ? 'Conocé cómo 32 CarWash trata la información de navegación, las cookies y tus preferencias de privacidad.' : detail?.summary || template.match(/name="description" content="([^"]+)"/)[1]
+    const image = origin + (detail?.product?.image || '/social-card.png')
+    const alt = detail?.product?.name || '32 CarWash · Productos para el cuidado automotor'
+    const data = detail && !isPrivacy ? [
       schema('Product', { name: detail.title, description: detail.product.description, url, image }),
       schema('BreadcrumbList', { itemListElement: [
         entry('32 CarWash', site, 1), entry('Productos', site + '#productos', 2), entry(detail.title, url, 3),
       ] }),
-    ] : [
+    ] : isPrivacy ? [] : [
       schema('Organization', { name: '32 CarWash', url, logo: origin + '/images/logo.webp', sameAs: ['https://www.instagram.com/32carwash/'] }),
       schema('WebSite', { name: '32 CarWash', url, inLanguage: 'es-AR' }),
       schema('ItemList', { itemListElement: details.map((item, i) => entry(item.title, origin + item.path, i + 1)) }),
@@ -57,26 +58,20 @@ try {
     const tags = Object.entries(meta).map(([key, value]) =>
       `<meta ${key.startsWith('og:') ? 'property' : 'name'}="${key}" content="${escape(value)}" />`)
     if (origin) tags.push(`<link rel="canonical" href="${url}" />`)
-    if (indexable) tags.push(`<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`)
+    if (indexable && !isPrivacy) tags.push(`<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`)
     let html = template
     if (detail) {
       html = html.replace(/<title>.*?<\/title>/, '<title>' + escape(title) + '</title>')
         .replace(/<meta name="description".*?>/, '<meta name="description" content="' + escape(description) + '" />')
         .replace(/<link rel="preload" as="image".*?>/g, '')
-        .replace(/<script [^>]*src="[^"]+"[^>]*><\/script>/g, '')
     }
-    if (indexable) {
-      html = html.replace('</title>', `</title>
-    <script async src="/tag-manager.js" data-container="${container}"></script>`)
-        .replace('<body>', `<body>
-    <noscript><iframe title="Google Tag Manager" src="https://www.googletagmanager.com/ns.html?id=${container}" width="0" height="0" hidden></iframe></noscript>`)
-    }
-    const rendered = renderToString(detail ? createElement(ProductPage, { detail }) : createElement(App))
+    html = html.replace('<html lang="es-AR">', `<html lang="es-AR"${indexable ? ' data-analytics-enabled="true"' : ''}>`)
+    const rendered = isPrivacy ? renderToString(createElement(PrivacyPage)) : detail ? renderToString(createElement(ProductPage, { detail })) : renderToString(createElement(App))
     const marker = '<!-- prerendered by scripts/prerender.mjs -->'
     if (!html.includes(marker)) throw new Error('Falta marcador de prerender')
     html = html.replace(marker, () => rendered).replace('</head>', () => tags.join('\n    ') + '\n  </head>')
     pages.set(path, html)
-    await writeFile(resolve(root, detail ? 'dist' + path + '.html' : 'dist/index.html'), html)
+    await writeFile(resolve(root, detail ? `dist${path}.html` : 'dist/index.html'), html)
   }
   const headerTemplate = await readFile(resolve(root, 'public/_headers'), 'utf8')
   await writeFile(resolve(root, 'dist/_headers'), publicationHeaders(headerTemplate, [...pages.values()].join('\n'), indexable))

@@ -2,11 +2,15 @@
 
 Landing comercial pública en React, TypeScript, Vite y CSS nativo. Dirección visual Automotive Editorial Commerce: fotografía real, composición editorial asimétrica, catálogo ordenado y contraste oscuro/crema. Compra y confirmación de condiciones exclusivamente en Tiendanube. No hay carrito, checkout local ni sincronización automática.
 
-## Google Tag Manager y Analytics
+## Privacidad y consentimiento
 
-El prerender incluye el contenedor público `GTM-TJ3RJGRT` en la portada y las seis fichas solo en producción. El cargador asíncrono de `public/tag-manager.js` inicia dataLayer fuera de React. Sin JavaScript se incluye el iframe de GTM. El contenedor publicado configura GA4 para `G-39NTM0NXBQ`. Evitar una segunda instalación directa de gtag.js.
+`src/privacy/config.ts` centraliza responsable, contacto, vigencia, versión, plazo y los IDs públicos de Google. `PrivacyPage.tsx` expone la política prerenderizada en `/privacidad`; las compras y pagos continúan en Tiendanube y quedan fuera de su alcance. El correo de privacidad es provisional y debe reemplazarse al habilitar el recomendado.
 
-Los cambios de etiquetas y activadores se administran desde GTM. El sitio no incorpora un gestor de consentimiento. Revisar los permisos de medición y la información de privacidad antes de publicar. Después del despliegue, verificar en tiempo real una vista por navegación y validar los clics salientes con la medición mejorada. Una salida a Tiendanube no confirma una venta.
+`CookieConsent.tsx` presenta las acciones de aceptar, rechazar y configurar; `consent.ts` valida y guarda el consentimiento versionado en `localStorage` durante 180 días. Las cookies necesarias son siempre activas; Analytics y publicidad parten denegadas. Si el almacenamiento no está disponible, la analítica no se habilita. El enlace del pie abre las preferencias desde la portada, la política y las fichas.
+
+El prerender agrega `data-analytics-enabled` solo a HTML de producción. GTM `GTM-TJ3RJGRT` y GA4 `G-39NTM0NXBQ` no se descargan hasta aceptar Analytics y solo se habilitan en `32carwash.com`; previews, localhost y rutas desconocidas quedan sin medición. La implementación encola Consent Mode v2, concede `analytics_storage` y mantiene denegados todos los permisos publicitarios. Al retirar la elección, deniega de nuevo el consentimiento, borra cookies propias `_ga*`, `_gid` y `_gat*` en el dominio y recarga.
+
+La política y el comportamiento técnico requieren revisión jurídica y validación en el contenedor GTM publicado. Confirmar en Tag Assistant que las etiquetas activas obedecen a Consent Mode y no introducen otras cargas antes de publicar cambios.
 
 ## Composición y responsabilidades
 
@@ -34,6 +38,7 @@ La cabecera y el pie comparten `public/images/logo.webp` (460 × 134 px, WebP si
 | `src/components/SiteFooter.tsx` | Marca, navegación, información comercial e Instagram. Omite redes sin URL confirmada. Icono Instagram de Font Awesome Free, licencia CC BY 4.0, Fonticons. |
 | `src/catalog/snapshot.ts`, `types.ts`, `format.ts` | Fuente comercial manual, contratos conservados y formato compartido `Intl.NumberFormat('es-AR')`. |
 | `scripts/prerender.mjs`, `publication.mjs` | HTML estático, canonical, robots, sitemap, JSON-LD y CSP por entorno; no forman parte del runtime publicado. |
+| `src/privacy/` | Configuración legal centralizada, política pública, preferencias de cookies, persistencia y carga condicionada de Analytics. |
 
 ## Cascada y sistema visual
 
@@ -86,18 +91,19 @@ pnpm lint
 pnpm test:publication
 pnpm build
 pnpm test:browser
+pnpm test:privacy
 pnpm security:scan
 ```
 
 El build incluye TypeScript, Vite y HTML prerenderizado. Se registró una ejecución inicial satisfactoria de las 10 pruebas del backend antes de retirarlo; no hay un test backend final. Playwright revisa 1920×1080, 1440×900, 1280×720, 768×1024, 390×844 y 360×800: nombres, precios y destinos, cinco filtros, categorías, menú y Escape, range por teclado/arrastre/touch, FAQ, fuentes cargadas, imágenes, ausencia de overflow y de errores de consola/hidratación. También verifica desarrollo, preview prerenderizada sin JavaScript y movimiento reducido. No se solicita `/api/v1/catalog`.
 
-Capturas: `output/playwright/landing-full-{ancho}.png`, más vistas iniciales, variante sin JavaScript, `verification.json` y `publication.json`. Los artefactos están excluidos de Git. Configuración opcional: `CHROMIUM_PATH`, `TEST_BASE_URL` y `TEST_PREVIEW_URL`; Playwright se importa desde la dependencia local. El script inicia/cierra servidores cuando no se proporcionan URLs. Los destinos se comprueban contra el snapshot; no se realiza una compra.
+Capturas: `output/playwright/landing-full-{ancho}.png`, más vistas iniciales, variante sin JavaScript, `verification.json`, `publication.json` y `privacy-{entorno}-{ancho}.png`. `node tests/verify-privacy.mjs` reconstruye producción y preview, inicia el servidor estático y valida las solicitudes, almacenamiento, Consent Mode, revocación, vencimiento, fallo de localStorage, política y consola. Configuración opcional: `CHROMIUM_PATH`. Los artefactos están excluidos de Git. Los destinos comerciales se comprueban contra el snapshot; no se realiza una compra.
 
 ## Publicación estática y seguridad
 
 Destino: `https://32carwash.com` en Cloudflare Pages Free con integración Git, rama `main` y salida `dist/`. Las instrucciones operativas, variables, DNS, redirecciones, aceptación y recuperación están en [DEPLOYMENT.md](DEPLOYMENT.md).
 
-`public/_headers` define nosniff, referrer, anti-frame, permisos y CSP de recursos locales. Solo los estilos permiten inline por compatibilidad con el diseño; los scripts no admiten `unsafe-inline` ni `unsafe-eval`. El build calcula hashes SHA-256 del JSON-LD exacto y rechaza scripts inline ejecutables. La política bloquea conexiones de runtime y formularios; las compras son enlaces HTTPS externos con `rel="noreferrer"`.
+`public/_headers` define nosniff, referrer, anti-frame, permisos y CSP de recursos locales. Solo los estilos permiten inline por compatibilidad con el diseño; los scripts no admiten `unsafe-inline` ni `unsafe-eval`. El build calcula hashes SHA-256 del JSON-LD exacto y rechaza scripts inline ejecutables. En producción, CSP permite conexiones de GTM y Analytics para la carga posterior al consentimiento; previews bloquean conexiones externas. No hay iframe de GTM ni conexiones de Analytics antes de una decisión afirmativa. Los formularios siguen bloqueados y las compras son enlaces HTTPS externos con `rel="noreferrer"`.
 
 Producción requiere origen HTTPS y modo explícito para emitir `index,follow`, sitemap y JSON-LD. Las previews usan `noindex,follow` en HTML y HTTP; si hay origen configurado conservan canonical y metadata social del dominio final. `404.html` desactiva el fallback SPA, incluso para la antigua API. `tests/helpers/pages-server.mjs` reproduce esos contratos localmente, sin emular DNS, TLS, redirecciones de zona ni caché CDN. `tests/verify-publication.mjs` reconstruye producción y preview, verifica ambos en Chromium y deja la salida final en preview. Repetir estas comprobaciones sobre Pages antes de aceptar el despliegue.
 

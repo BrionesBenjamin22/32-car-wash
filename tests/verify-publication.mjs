@@ -32,7 +32,6 @@ try {
       const violations = []
       const failures = []
       const page = await browser.newPage()
-      const containerUrl = 'https://www.googletagmanager.com/gtm.js?id=GTM-TJ3RJGRT'
       const loads = []
       await page.route('https://www.googletagmanager.com/**', route => {
         loads.push(route.request().url())
@@ -43,7 +42,7 @@ try {
       page.on('pageerror', error => failures.push(error.message))
       page.on('console', message => { if (message.type() === 'error') failures.push(message.text()) })
       const response = await page.goto(url, { waitUntil: 'networkidle' })
-      assert.deepEqual(loads, mode === 'production' ? [containerUrl] : [])
+      assert.deepEqual(loads, [], 'GTM no carga antes de una decisión de consentimiento')
       assert.equal(await page.evaluate(() => window.dataLayer?.filter(item => item.event === 'gtm.js').length ?? 0), loads.length)
       const headers = response.headers()
       assert.equal(headers['x-content-type-options'], 'nosniff')
@@ -61,8 +60,8 @@ try {
       for (const path of cards) {
         const result = await detailPage.goto(new URL(path, url).href)
         assert.equal(result.status(), 200)
-        assert.equal(await detailPage.locator('script[data-container="GTM-TJ3RJGRT"]').count(), mode === 'production' ? 1 : 0)
-        assert.equal(await detailPage.locator('noscript iframe').count(), mode === 'production' ? 1 : 0)
+        assert.equal(await detailPage.locator('script[data-consent-gtm="GTM-TJ3RJGRT"]').count(), 0)
+        assert.equal(await detailPage.locator('noscript iframe').count(), 0)
         const canonical = 'https://32carwash.com' + path
         assert.equal(await detailPage.locator('link[rel="canonical"]').getAttribute('href'), canonical)
         assert.equal(await detailPage.locator('meta[property="og:url"]').getAttribute('content'), canonical)
@@ -83,6 +82,22 @@ try {
         } else assert.equal(await schema.count(), 0)
       }
       await detailPage.close()
+      const interactiveDetail = await browser.newPage()
+      const detailLoads = []
+      const detailErrors = []
+      await interactiveDetail.route('https://www.googletagmanager.com/**', route => { detailLoads.push(route.request().url()); return route.fulfill({ body: '' }) })
+      interactiveDetail.on('pageerror', error => detailErrors.push(error.message))
+      interactiveDetail.on('console', message => { if (message.type() === 'error') detailErrors.push(message.text()) })
+      await interactiveDetail.goto(new URL(cards[0], url).href, { waitUntil: 'networkidle' })
+      assert.equal(await interactiveDetail.locator('script[type="module"]').count(), 1, 'la ficha hidrata controles de consentimiento')
+      assert.equal(await interactiveDetail.getByRole('heading', { name: 'Política de privacidad' }).count(), 0)
+      assert.equal(await interactiveDetail.locator('.cookie-banner').count(), 1)
+      await interactiveDetail.getByRole('button', { name: 'Rechazar opcionales', exact: true }).click()
+      await interactiveDetail.getByRole('button', { name: 'Configurar cookies', exact: true }).last().click()
+      assert.equal(await interactiveDetail.getByRole('dialog').count(), 1)
+      assert.deepEqual(detailLoads, [], 'la ficha no carga GTM al rechazar')
+      assert.deepEqual(detailErrors, [], 'la ficha hidrata sin errores')
+      await interactiveDetail.close()
       const ld = page.locator('script[type="application/ld+json"]')
       assert.equal(await ld.count(), mode === 'production' ? 1 : 0)
       if (mode === 'production') {
@@ -91,7 +106,7 @@ try {
         const sitemap = await fetch(`${url}/sitemap.xml`)
         assert.equal(sitemap.status, 200)
         const xml = await sitemap.text()
-        for (const path of ['/', ...cards]) assert.ok(xml.includes('<loc>https://32carwash.com' + path + '</loc>'))
+        for (const path of ['/', '/privacidad', ...cards]) assert.ok(xml.includes('<loc>https://32carwash.com' + path + '</loc>'))
       } else assert.equal((await fetch(`${url}/sitemap.xml`)).status, 404)
       const robots = await (await fetch(`${url}/robots.txt`)).text()
       assert.equal(robots.includes('Sitemap: https://32carwash.com/sitemap.xml'), mode === 'production')

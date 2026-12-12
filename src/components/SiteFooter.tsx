@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import InstagramIcon from '../assets/icons/instagram.svg?react'
 import { links, sectionLinks } from '../data'
+import { openCookiePreferences } from '../privacy/events'
 import styles from './SiteFooter.module.css'
 
 export const SiteFooter = memo(function SiteFooter() {
@@ -11,6 +12,7 @@ export const SiteFooter = memo(function SiteFooter() {
       <div><p className={styles.heading}>Tienda online</p><a className={styles.shop} href={links.shop}>Comprá en Tiendanube <span className="arrow" aria-hidden="true">↗</span></a><p className={styles.note}>Envíos a todo el país.<br />Consultá condiciones en la tienda.</p></div>
       <div><p className={styles.heading}>Seguinos</p><a className={styles.social} href={links.instagram}><InstagramIcon className={styles.icon} aria-hidden="true" focusable="false" />Instagram <span className="arrow" aria-hidden="true">↗</span></a><p className={styles.note}>@32carwash</p></div>
     </div>
+    <div className={`wrap ${styles.privacy}`}><a href="/privacidad">Política de privacidad</a><button type="button" onClick={openCookiePreferences}>Configurar cookies</button></div>
     <div className={`wrap ${styles.bottom}`}><span>32 CarWash · Argentina</span><span>Limpieza, mantenimiento y detailing automotor.</span></div>
   </footer>
 })
