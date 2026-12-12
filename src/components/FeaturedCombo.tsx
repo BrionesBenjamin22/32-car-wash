@@ -10,7 +10,7 @@ export const FeaturedCombo = memo(function FeaturedCombo({ product }: { product:
       <Reveal className="combo-media"><img src="/images/exterior-combo-editorial.webp" srcSet="/images/exterior-combo-editorial-640.webp 640w, /images/exterior-combo-editorial.webp 1122w" sizes="(max-width: 700px) 90vw, 50vw" alt="Combo exterior 32 CarWash: shampoo, gel revividor, microfibra, manopla y aplicador sobre un auto" width="1122" height="1402" loading="lazy" decoding="async" /></Reveal>
       <div className="combo-copy">
         <p className="eyebrow"><span className="section-number">02 /</span> Combo exterior</p>
-        <h2 id="combo-title">Todo lo que necesitás para el cuidado exterior.</h2>
+        <h2 id="combo-title">Kit de lavado exterior para autos</h2>
         <p className="combo-intro">Del primer lavado al último detalle. Tu rutina, en un solo combo.</p>
         <ul className="combo-contents">
           <li>Shampoo 32 CarWash <span>500 ml</span></li>

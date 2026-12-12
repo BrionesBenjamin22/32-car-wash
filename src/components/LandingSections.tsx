@@ -8,8 +8,8 @@ import { Reveal } from './Reveal'
 export const HeroSection = memo(function HeroSection({ product }: { product: CatalogProduct }) {
   return <section className="hero wrap" id="inicio" aria-labelledby="page-title">
     <div className="hero-copy">
-      <p className="eyebrow hero-eyebrow">Limpieza · Mantenimiento · Detailing</p>
-      <h1 id="page-title">Combo <span>exterior</span></h1>
+      <h1 id="page-title" className="eyebrow hero-eyebrow">Productos de limpieza y detailing automotor</h1>
+      <p className="combo-headline">Combo <span>exterior</span></p>
       <p className="hero-description">Shampoo, gel revividor, aplicador, manopla y microfibra para cuidar el exterior de tu vehículo.</p>
       <div className="hero-offer">
         <div className="hero-price"><strong>{formatPrice(product.price, product.currency)}</strong><span>{product.currency}</span></div>
@@ -46,7 +46,7 @@ export const CareCategories = memo(function CareCategories({ onSelect }: { onSel
     if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) onSelect(category)
   }
   return <section className="section wrap care" id="cuidado" aria-labelledby="care-title">
-    <Reveal className="section-heading"><div><p className="eyebrow"><span className="section-number">03 /</span> Cuidado automotor</p><h2 id="care-title">Cada etapa.<br />El mismo cuidado.</h2></div><p>Encontrá lo que necesitás para tu rutina de lavado y cuidado exterior.</p></Reveal>
+    <Reveal className="section-heading"><div><p className="eyebrow"><span className="section-number">03 /</span> Cuidado automotor</p><h2 id="care-title">Lavado y cuidado exterior del auto</h2></div><p>Encontrá lo que necesitás para tu rutina de lavado y cuidado exterior.</p></Reveal>
     <div className="feature-grid">{careFeatures.map(({ category, label, title, description, action, image, small, width, height, alt }, index) => <a className={`feature feature-${index}`} href="#productos" key={category} aria-labelledby={`care-action-${index}`} onClick={event => select(event, category)}>
       <div className="feature-media"><img src={image} srcSet={`${small} ${index === 0 ? '640' : '800'}w, ${image} ${width}w`} sizes="(max-width: 700px) 90vw, 50vw" alt={alt} width={width} height={height} loading="lazy" decoding="async" /></div>
       <div className="feature-body"><p className="eyebrow">{label}</p><h3>{title}</h3><p className="feature-description">{description}</p><span className="text-link" id={`care-action-${index}`}>{action} <span className="arrow" aria-hidden="true">↗</span></span></div>
@@ -63,7 +63,7 @@ export const BrandStory = memo(function BrandStory() {
 
 export const FAQSection = memo(function FAQSection({ combo }: { combo: CatalogProduct }) {
   return <section className="faq section wrap" id="ayuda" aria-labelledby="faq-title">
-    <div><p className="eyebrow"><span className="section-number">06 /</span> Preguntas frecuentes</p><h2 id="faq-title">Un detalle más,<br />antes de elegir.</h2><p className="faq-intro">Todo lo que necesitás saber para empezar.</p></div>
+    <div><p className="eyebrow"><span className="section-number">06 /</span> Preguntas frecuentes</p><h2 id="faq-title">Preguntas sobre nuestros productos</h2><p className="faq-intro">Todo lo que necesitás saber para empezar.</p></div>
     <div className="faq-list">
       <details><summary>¿Cómo elijo el producto que necesito?</summary><p>Revisá la descripción y el uso indicado en la ficha de cada producto en la tienda. Si necesitás orientación, consultá por los canales oficiales de 32 CarWash.</p></details>
       <details><summary>¿Cómo se aplican los productos?</summary><p>Seguí las instrucciones del envase y las indicaciones específicas que figuran en la ficha de cada producto.</p></details>
@@ -71,6 +71,9 @@ export const FAQSection = memo(function FAQSection({ combo }: { combo: CatalogPr
       <details><summary>¿Hay combos disponibles?</summary><p>Sí. El Combo exterior tiene un precio de referencia de {formatPrice(combo.price, combo.currency)} ARS, revisado el {catalogSnapshotCheckedLabel}. Incluye shampoo, gel revividor, aplicador, manopla y paño de microfibra. La tienda publica envío gratis en CABA y provincia de Buenos Aires. Confirmá precio y condiciones vigentes.<a href={combo.url || links.shop}>Ver combo en Tiendanube</a></p></details>
       <details><summary>¿Dónde consulto los precios y las variantes?</summary><p>Los precios del catálogo son una referencia revisada el {catalogSnapshotCheckedLabel} y pueden cambiar. Confirmá el precio, las variantes y la disponibilidad en la ficha de la tienda online.</p></details>
       <details><summary>¿Realizan envíos?</summary><p>Realizan envíos a todo el país. El envío gratis del Combo exterior aplica en CABA y provincia de Buenos Aires. Consultá en la tienda online las condiciones, costos y plazos para tu localidad.</p></details>
+      <details><summary>¿Qué necesito para lavar el auto en casa?</summary><p>Usá shampoo para autos y una manopla de lavado. Después del enjuague, secá la carrocería con un paño de microfibra limpio.</p></details>
+      <details><summary>¿Cómo se diluye el shampoo 32 CarWash?</summary><p>Mezclá 50 ml de shampoo en 10 litros de agua hasta formar espuma. Lavá con una manopla y enjuagá con abundante agua.</p></details>
+      <details><summary>¿Qué productos son de marca propia?</summary><p>El shampoo para autos y el gel revividor de neumáticos son de 32 CarWash. La manopla, el paño y el aplicador del combo son de Laffite.</p></details>
       <details><summary>¿Dónde puedo conocer más sobre la marca?</summary><p>Encontranos en Instagram.<a href={links.instagram}>@32carwash</a></p></details>
     </div>
   </section>

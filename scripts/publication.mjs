@@ -24,6 +24,6 @@ export function publicationHeaders(template, html, indexable) {
       return `'sha256-${createHash('sha256').update(body).digest('base64')}'`
     })
   if (!template.includes('__JSON_LD_HASHES__')) throw new Error('Falta el marcador CSP para JSON-LD.')
-  const headers = template.replace('__JSON_LD_HASHES__', [...new Set(hashes)].join(''))
+  const headers = template.replace('__JSON_LD_HASHES__', [...new Set(hashes)].join(' '))
   return indexable ? headers : `${headers}\n/*\n  X-Robots-Tag: noindex, follow\n`
 }

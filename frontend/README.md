@@ -39,9 +39,9 @@ Se reemplazó la acumulación de estilos previos por responsabilidades explícit
 4. `src/components/landing-sections.css`: secciones y sus breakpoints agrupados.
 5. `SiteFooter.module.css`: estilos encapsulados del pie.
 
-Las familias registradas por Fontsource son exactamente `Manrope Variable` y `DM Sans Variable`, con `font-display: swap`. No se agregaron dependencias. H1 fluido de 64–92 px en desktop y 40–52 px en móvil; botones y enlaces tienen foco visible. El logo mantiene su recurso oficial y sus colores, sin recreación ni filtros.
+Las familias registradas por Fontsource son exactamente `Manrope Variable` y `DM Sans Variable`, con `font-display: swap`. No se agregaron dependencias. Título promocional fluido de 64–92 px en desktop y 40–52 px en móvil; botones y enlaces tienen foco visible. El logo mantiene su recurso oficial y sus colores, sin recreación ni filtros.
 
-Animaciones: aparición escalonada inicial de texto (500 ms, intervalos de 70 ms), fotografía del hero por opacidad (600 ms), reveal de títulos/cards/fotos (600 ms, hasta 16 px, una ejecución), elevación de cards de 4 px, zoom de cards hasta 1.04/categorías hasta 1.03 y flecha 3 px. Los hover fotográficos se limitan a puntero preciso; `prefers-reduced-motion` elimina animaciones/transiciones y desactiva scroll suave. El contenido principal empieza visible y el hero tiene prioridad alta de carga.
+Animaciones: aparición escalonada inicial de texto (500 ms, intervalos de 70 ms), fotografía del hero y H1 visibles desde el inicio, reveal de títulos/cards/fotos (600 ms, hasta 16 px, una ejecución), elevación de cards de 4 px, zoom de cards hasta 1.04/categorías hasta 1.03 y flecha 3 px. Los hover fotográficos se limitan a puntero preciso; `prefers-reduced-motion` elimina animaciones/transiciones y desactiva scroll suave. El contenido principal empieza visible y el hero tiene prioridad alta de carga.
 
 ## Recursos originales y optimizados
 
@@ -94,3 +94,11 @@ Destino: `https://32carwash.com` en Cloudflare Pages Free con integración Git, 
 `public/_headers` define nosniff, referrer, anti-frame, permisos y CSP de recursos locales. Solo los estilos permiten inline por compatibilidad con el diseño; los scripts no admiten `unsafe-inline` ni `unsafe-eval`. El build calcula hashes SHA-256 del JSON-LD exacto y rechaza scripts inline ejecutables. La política bloquea conexiones de runtime y formularios; las compras son enlaces HTTPS externos con `rel="noreferrer"`.
 
 Producción requiere origen HTTPS y modo explícito para emitir `index,follow`, sitemap y JSON-LD. Las previews usan `noindex,follow` en HTML y HTTP; si hay origen configurado conservan canonical y metadata social del dominio final. `404.html` desactiva el fallback SPA, incluso para la antigua API. `tests/helpers/pages-server.mjs` reproduce esos contratos localmente, sin emular DNS, TLS, redirecciones de zona ni caché CDN. `tests/verify-publication.mjs` reconstruye producción y preview, verifica ambos en Chromium y deja la salida final en preview. Repetir estas comprobaciones sobre Pages antes de aceptar el despliegue.
+
+## SEO y navegación de productos
+
+El H1 describe la línea de productos y el texto promocional sigue destacando el combo. La precarga responsive usa el mismo recurso que la foto principal. El catálogo enlaza cada imagen y nombre con una ficha pública en `/productos/<slug>`. Comprar abre Tiendanube. Los enlaces de compra de las tarjetas y las fichas usan utm_source=32carwash.com, utm_medium=referral, utm_campaign=catalogo o ficha y utm_content con el ID público del producto. Permiten atribución en destino sin instalar scripts de analítica.
+
+`src/catalog/details.ts` asocia cada ID del snapshot con su URL estable, título, resumen, consejo y dos productos relacionados. Al cambiar el catálogo, revisar esas referencias, las FAQ y los datos de uso. ProductPage presenta contenido estático, precio de referencia fechado y navegación nativa. No requiere sesión, hooks ni solicitudes. En desarrollo Vite muestra las fichas con React. Para validar metadatos y navegación sin JavaScript usar el build y `node tests/verify-publication.mjs`.
+
+Cloudflare Bulk Redirects tiene activa la lista carwash_pages para 32-car-wash.pages.dev. El 301 conserva ruta y consulta y excluye subdominios. Tras publicar, comprobar las siete URL del sitemap y solicitar su lectura en Search Console con la propiedad verificada.

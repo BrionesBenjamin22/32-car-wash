@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createServer, loadEnv } from 'vite'
 import { publicationConfig, publicationHeaders } from './publication.mjs'
@@ -16,45 +16,71 @@ const vite = await createServer({
 
 try {
   const { default: App } = await vite.ssrLoadModule('/src/App.tsx')
-  const rendered = renderToString(createElement(App))
-  const outPath = resolve(root, 'dist/index.html')
-  let html = await readFile(outPath, 'utf8')
-  html = html.replace('<div id="root"><!-- prerendered by scripts/prerender.mjs --></div>', `<div id="root">${rendered}</div>`)
-
+  const { details } = await vite.ssrLoadModule('/src/catalog/details.ts')
+  const { ProductPage } = await vite.ssrLoadModule('/src/components/ProductPage.tsx')
+  const template = await readFile(resolve(root, 'dist/index.html'), 'utf8')
   const env = { ...loadEnv('production', root, ''), ...process.env }
-  const { origin: configuredUrl, indexable } = publicationConfig(env)
-  const publicOrigin = configuredUrl
-  const baseUrl = configuredUrl
-  const socialImage = publicOrigin ? `<meta property="og:image" content="${publicOrigin}/social-card.png" />\n    <meta name="twitter:image" content="${publicOrigin}/social-card.png" />` : ''
-  const canonical = baseUrl ? `<link rel="canonical" href="${baseUrl}/" />` : ''
-  const robots = `<meta name="robots" content="${indexable ? 'index,follow' : 'noindex,follow'}" />`
-  const social = [
-    `<meta property="og:type" content="website" />`,
-    `<meta property="og:locale" content="es_AR" />`,
-    `<meta property="og:site_name" content="32 CarWash" />`,
-    `<meta property="og:title" content="32 CarWash | Productos de cuidado y detailing automotor" />`,
-    `<meta property="og:description" content="Productos de limpieza, mantenimiento y detailing automotor de marca propia y accesorios complementarios." />`,
-    `<meta name="twitter:card" content="summary_large_image" />`,
-    `<meta name="twitter:title" content="32 CarWash | Cuidado automotor" />`,
-    `<meta name="twitter:description" content="Productos de limpieza y detailing automotor. Envíos a todo el país." />`,
-    socialImage,
-  ].join('\n    ')
-  const structuredData = indexable ? `<script type="application/ld+json">${JSON.stringify([
-    { '@context': 'https://schema.org', '@type': 'Organization', name: '32 CarWash', url: `${baseUrl}/`, sameAs: ['https://www.instagram.com/32carwash/'] },
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: '32 CarWash', url: `${baseUrl}/`, inLanguage: 'es-AR' },
-  ])}</script>` : ''
-  html = html.replace('</head>', `    ${canonical}\n    ${robots}\n    ${social}\n    ${structuredData}\n  </head>`)
-  await writeFile(outPath, html)
+  const { origin, indexable } = publicationConfig(env)
+  const site = origin + '/'
+  const pages = new Map()
+  const schema = (type, properties) => ({ '@context': 'https://schema.org', '@type': type, ...properties })
+  const entry = (name, item, position) => ({ '@type': 'ListItem', position, name, item })
+  const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+  await mkdir(resolve(root, 'dist/productos'), { recursive: true })
+  for (const detail of [null, ...details]) {
+    const path = detail?.path || '/'
+    if (pages.has(path)) throw new Error('URL repetida: ' + path)
+    const url = origin + path
+    const title = detail ? detail.title + ' | 32 CarWash' : template.match(/<title>(.*?)<\/title>/)[1]
+    const description = detail?.summary || template.match(/name="description" content="([^"]+)"/)[1]
+    const image = origin + (detail?.product.image || '/social-card.png')
+    const alt = detail?.product.name || '32 CarWash · Productos para el cuidado automotor'
+    const data = detail ? [
+      schema('Product', { name: detail.title, description: detail.product.description, url, image }),
+      schema('BreadcrumbList', { itemListElement: [
+        entry('32 CarWash', site, 1), entry('Productos', site + '#productos', 2), entry(detail.title, url, 3),
+      ] }),
+    ] : [
+      schema('Organization', { name: '32 CarWash', url, logo: origin + '/images/logo.webp', sameAs: ['https://www.instagram.com/32carwash/'] }),
+      schema('WebSite', { name: '32 CarWash', url, inLanguage: 'es-AR' }),
+      schema('ItemList', { itemListElement: details.map((item, i) => entry(item.title, origin + item.path, i + 1)) }),
+    ]
+    const meta = {
+      robots: indexable ? 'index,follow' : 'noindex,follow',
+      'og:type': 'website', 'og:locale': 'es_AR', 'og:site_name': '32 CarWash',
+      'og:title': title, 'og:description': description,
+      'twitter:card': 'summary_large_image', 'twitter:title': title, 'twitter:description': description,
+      ...(origin && { 'og:url': url, 'og:image': image, 'og:image:alt': alt, 'twitter:image': image, 'twitter:image:alt': alt }),
+      ...(origin && !detail && { 'og:image:width': '1200', 'og:image:height': '630' }),
+    }
+    const tags = Object.entries(meta).map(([key, value]) =>
+      `<meta ${key.startsWith('og:') ? 'property' : 'name'}="${key}" content="${escape(value)}" />`)
+    if (origin) tags.push(`<link rel="canonical" href="${url}" />`)
+    if (indexable) tags.push(`<script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`)
+    let html = template
+    if (detail) {
+      html = html.replace(/<title>.*?<\/title>/, '<title>' + escape(title) + '</title>')
+        .replace(/<meta name="description".*?>/, '<meta name="description" content="' + escape(description) + '" />')
+        .replace(/<link rel="preload" as="image".*?>/g, '')
+        .replace(/<script [^>]*src="[^"]+"[^>]*><\/script>/g, '')
+    }
+    const rendered = renderToString(detail ? createElement(ProductPage, { detail }) : createElement(App))
+    const marker = '<!-- prerendered by scripts/prerender.mjs -->'
+    if (!html.includes(marker)) throw new Error('Falta marcador de prerender')
+    html = html.replace(marker, () => rendered).replace('</head>', () => tags.join('\n    ') + '\n  </head>')
+    pages.set(path, html)
+    await writeFile(resolve(root, detail ? 'dist' + path + '.html' : 'dist/index.html'), html)
+  }
   const headerTemplate = await readFile(resolve(root, 'public/_headers'), 'utf8')
-  await writeFile(resolve(root, 'dist/_headers'), publicationHeaders(headerTemplate, html, indexable))
+  await writeFile(resolve(root, 'dist/_headers'), publicationHeaders(headerTemplate, [...pages.values()].join('\n'), indexable))
 
   const robotsTxt = indexable
-    ? `User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n`
+    ? `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`
     : 'User-agent: *\nAllow: /\n'
   await writeFile(resolve(root, 'dist/robots.txt'), robotsTxt)
-  if (indexable) await writeFile(resolve(root, 'dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${baseUrl}/</loc></url></urlset>\n`)
+  if (indexable) await writeFile(resolve(root, 'dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...pages.keys()].map(path => `<url><loc>${origin}${path}</loc></url>`).join('')}</urlset>\n`)
   else await (await import('node:fs/promises')).rm(resolve(root, 'dist/sitemap.xml'), { force: true })
-  console.log(`Prerendered homepage (${indexable ? 'indexable' : 'noindex preview'}).`)
+  console.log(`Prerendered ${pages.size} pages (${indexable ? 'indexable' : 'noindex preview'}).`)
 } finally {
   await vite.close()
 }

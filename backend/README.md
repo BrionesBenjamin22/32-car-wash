@@ -19,3 +19,9 @@ Antes de eliminar la implementación se ejecutaron satisfactoriamente sus 10 pru
 ## Sincronización futura
 
 Una futura integración exige un proyecto específico: contrato versionado, responsabilidades separadas, credenciales de servidor con permisos mínimos, validación de respuestas del proveedor, límites de consumo, caché, auditoría, pruebas y adaptador compatible con el entorno elegido. No reactivar un endpoint mediante un fallback de la landing ni asumir que existe el contrato anterior.
+
+## Publicación SEO estática
+
+El prerender genera la portada y un HTML en dist/productos por cada producto. Pages sirve las rutas sin extensión. El build falla ante fichas faltantes o rutas repetidas. No se agregan endpoints ni credenciales.
+
+En producción, el sitemap incluye las siete rutas canónicas. La portada declara Organization, WebSite e ItemList. Cada ficha declara Product y BreadcrumbList sin Offer porque el stock y el precio del snapshot no se sincronizan. La CSP incorpora los hashes de los bloques JSON-LD generados. Preview conserva noindex tanto en HTML como en cabeceras y omite sitemap y JSON-LD.

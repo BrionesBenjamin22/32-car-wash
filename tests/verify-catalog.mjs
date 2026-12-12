@@ -78,7 +78,7 @@ try {
     await page.screenshot({ path: `${artifacts}/landing-${width}.png` })
     assert.equal(await page.locator('h1').count(), 1)
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex,follow', 'preview no indexable')
-    assert.equal(await page.locator('h1').innerText(), 'Combo exterior')
+    assert.equal(await page.locator('h1').textContent(), 'Productos de limpieza y detailing automotor')
     assert.equal(await page.getByRole('link', { name: 'Explorar productos', exact: true }).getAttribute('href'), '#productos')
     const heroBuy = page.getByRole('link', { name: 'Comprar combo exterior' })
     assert.equal(await heroBuy.getAttribute('href'), new URL(expectedProducts[0][2], shop).href)
@@ -130,7 +130,10 @@ try {
       const card = cards.nth(index)
       assert.equal(await card.locator('h3').innerText(), name)
       assert.equal((await card.locator('.price-block strong').innerText()).replace(/\s/g, ''), price)
-      assert.equal(new URL(await card.locator('.product-detail').getAttribute('href')).pathname, slug)
+      const purchase = new URL(await card.locator('.product-detail').getAttribute('href'))
+      assert.equal(purchase.pathname, slug)
+      assert.equal(purchase.searchParams.get('utm_campaign'), 'catalogo')
+      assert.equal(purchase.searchParams.get('utm_content'), slug.split('/')[2])
       assert.equal(await card.locator('.product-detail').getAttribute('target'), '_blank')
       if (index === 5) {
         const image = card.locator('.product-image img')
@@ -157,6 +160,7 @@ try {
     const linkIssues = await page.locator('a').evaluateAll(anchors => anchors.flatMap(anchor => {
       const href = anchor.getAttribute('href')
       if (href.startsWith('#')) return document.getElementById(href.slice(1)) ? [] : [`missing target ${href}`]
+      if (/^\/productos\/[a-z0-9-]+$/.test(href)) return []
       const url = new URL(href)
       return url.protocol === 'https:' && ['tiendadefelipekaisser.mitiendanube.com', 'www.instagram.com'].includes(url.hostname) ? [] : [`unexpected URL ${href}`]
     }))
