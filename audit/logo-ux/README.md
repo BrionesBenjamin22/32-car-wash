@@ -1,6 +1,14 @@
 # 32 CarWash · Logo, accesibilidad y experiencia de compra
 
-El único cambio visual aplicado fue reemplazar el fondo negro del logo compartido por transparencia. Las recomendaciones siguientes quedan pendientes de evaluación.
+## Seguimiento de las correcciones
+
+El menú se cierra al salir con Tab o Mayús + Tab y conserva el foco en el destino. Se ampliaron las zonas táctiles de los logos y enlaces de las preguntas frecuentes. Los textos comerciales tienen al menos 12 px y las notas de beneficios y pie comparten tamaño e interlineado.
+
+Los cinco filtros aparecen como chips y la referencia de precios se ubica antes de las tarjetas. En la [captura del catálogo a 390 px](chips390.png), «Todos» está seleccionado y el cursor está sobre «Combos». El acceso a la tienda conserva el icono y el texto en ambas variantes, como muestran la [cabecera móvil](tienda320.png) y la [cabecera de escritorio](tienda1440.png).
+
+![Botón de compra enfocado al salir del menú en 844 × 390](focus-844.png)
+
+El diagnóstico y las capturas que siguen corresponden a la versión anterior a estos ajustes.
 
 ## Prioridad alta · Foco oculto en horizontal
 

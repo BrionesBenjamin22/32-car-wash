@@ -101,6 +101,20 @@ try {
       assert.ok(Math.abs(priceBounds.y - shippingBounds.y) < 30, `precio y envío destacados juntos en desktop ${width}`)
     }
     assert.equal(await page.locator('.header-cta').isVisible(), true, 'tienda siempre visible')
+    const store = page.locator('.header-cta')
+    assert.equal(await store.getAttribute('href'), shop)
+    assert.equal(await store.locator('svg[aria-hidden="true"]').count(), 1)
+    assert.ok((await store.boundingBox()).height >= 44)
+    assert.equal(await store.evaluate(node => getComputedStyle(node).backgroundColor === 'rgba(0, 0, 0, 0)'), width <= 900)
+    const chip = page.locator('.filters .filter').nth(1)
+    assert.ok(await chip.evaluate(node => parseFloat(getComputedStyle(node).borderRadius) >= node.offsetHeight / 2))
+    if (width === 1440) {
+      for (const [control, animated] of [[store, store.locator('svg')], [chip, chip]]) {
+        await control.hover()
+        await settle(page)
+        assert.notEqual(await animated.evaluate(node => getComputedStyle(node).transform), 'none')
+      }
+    }
     assert.match(await page.locator('.shipping-notice').innerText(), /Envío gratis en CABA y provincia de Buenos Aires/)
     assert.equal(await page.locator('.shipping-tag strong').innerText(), 'Envío gratis')
     assert.equal(await page.locator('.shipping-tag > span').innerText(), 'En CABA y provincia de Buenos Aires')
@@ -231,6 +245,41 @@ try {
     console.log(`PASS: ${width}x${height}, precios, enlaces, filtros, menú, comparador, FAQ, imágenes y overflow`)
   }
 
+  for (const [width, height] of [[320, 640], [390, 844], [844, 390], [720, 450]]) {
+    const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+    await page.goto(preview, { waitUntil: 'networkidle' })
+    const menu = page.locator('.menu')
+    const buy = page.getByRole('link', { name: 'Comprar combo exterior' })
+    await menu.press('Enter')
+    for (const link of await page.locator('#mobileNav a').all()) {
+      await page.keyboard.press('Tab')
+      assert.equal(await link.evaluate(node => node === document.activeElement), true)
+    }
+    await page.keyboard.press('Tab')
+    await page.locator('#mobileNav').waitFor({ state: 'hidden' })
+    await settle(page)
+    assert.equal(await buy.evaluate(node => node === document.activeElement), true)
+    const bounds = await buy.boundingBox()
+    const header = await page.locator('header').boundingBox()
+    assert.ok(bounds.y >= header.y + header.height && bounds.y + bounds.height <= height, `compra visible al salir del menú en ${width}`)
+    await page.screenshot({ path: artifacts + '/focus-' + width + '.png' })
+    await page.keyboard.press('Shift+Tab')
+    assert.equal(await menu.evaluate(node => node === document.activeElement), true)
+    await menu.press('Enter')
+    await page.keyboard.press('Shift+Tab')
+    assert.equal(await menu.getAttribute('aria-expanded'), 'false')
+    assert.equal(await page.locator('.header-cta').evaluate(node => node === document.activeElement), true)
+    assert.ok((await page.locator('.logo').boundingBox()).height >= 44)
+    const smallText = page.locator('.shipping-notice, .hero-shipping span, .benefit p, .product-body .eyebrow, .price-block span, .catalog-hint')
+    assert.ok(await smallText.evaluateAll(nodes => nodes.every(node => parseFloat(getComputedStyle(node).fontSize) >= 12)))
+    assert.equal(await page.locator('.filters').evaluate(node => node.scrollWidth <= node.clientWidth), true)
+    assert.ok(await page.locator('.catalog-hint').first().evaluate(node => node.getBoundingClientRect().bottom <= document.querySelector('.product-grid').getBoundingClientRect().top))
+    await page.locator('#ayuda summary').last().press('Enter')
+    assert.ok((await page.locator('#ayuda details[open] a').boundingBox()).height >= 44)
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    await page.close()
+  }
+
   const reduced = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
   await reduced.goto(preview, { waitUntil: 'networkidle' })
   const comboHref = await reduced.getByRole('link', { name: 'Comprar combo exterior' }).getAttribute('href')
@@ -240,6 +289,11 @@ try {
   await reduced.goto(preview, { waitUntil: 'networkidle' })
   assert.equal(await reduced.locator('h1').evaluate(node => getComputedStyle(node).animationName), 'none')
   assert.equal(await reduced.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto')
+  for (const selector of ['.header-cta svg', '.filters .filter:first-child']) {
+    const control = reduced.locator(selector)
+    await control.hover()
+    assert.equal(await control.evaluate(node => getComputedStyle(node).transform), 'none')
+  }
   await reduced.getByRole('slider').fill('80')
   assert.equal(await reduced.getByRole('slider').inputValue(), '80')
   await reduced.close()

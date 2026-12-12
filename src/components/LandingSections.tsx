@@ -68,10 +68,10 @@ export const FAQSection = memo(function FAQSection({ combo }: { combo: CatalogPr
       <details><summary>¿Cómo elijo el producto que necesito?</summary><p>Revisá la descripción y el uso indicado en la ficha de cada producto en la tienda. Si necesitás orientación, consultá por los canales oficiales de 32 CarWash.</p></details>
       <details><summary>¿Cómo se aplican los productos?</summary><p>Seguí las instrucciones del envase y las indicaciones específicas que figuran en la ficha de cada producto.</p></details>
       <details><summary>¿Qué cuidados debo tener al usarlos?</summary><p>Leé y seguí las precauciones del envase del producto antes de cada uso.</p></details>
-      <details><summary>¿Hay combos disponibles?</summary><p>Sí. El Combo exterior tiene un precio de referencia de {formatPrice(combo.price, combo.currency)} ARS, revisado el {catalogSnapshotCheckedLabel}. Incluye shampoo, gel revividor, aplicador, manopla y paño de microfibra. La tienda publica envío gratis en CABA y provincia de Buenos Aires. Confirmá precio y condiciones vigentes en <a href={combo.url || links.shop}>su ficha en Tiendanube</a>.</p></details>
+      <details><summary>¿Hay combos disponibles?</summary><p>Sí. El Combo exterior tiene un precio de referencia de {formatPrice(combo.price, combo.currency)} ARS, revisado el {catalogSnapshotCheckedLabel}. Incluye shampoo, gel revividor, aplicador, manopla y paño de microfibra. La tienda publica envío gratis en CABA y provincia de Buenos Aires. Confirmá precio y condiciones vigentes.<a href={combo.url || links.shop}>Ver combo en Tiendanube</a></p></details>
       <details><summary>¿Dónde consulto los precios y las variantes?</summary><p>Los precios del catálogo son una referencia revisada el {catalogSnapshotCheckedLabel} y pueden cambiar. Confirmá el precio, las variantes y la disponibilidad en la ficha de la tienda online.</p></details>
       <details><summary>¿Realizan envíos?</summary><p>Realizan envíos a todo el país. El envío gratis del Combo exterior aplica en CABA y provincia de Buenos Aires. Consultá en la tienda online las condiciones, costos y plazos para tu localidad.</p></details>
-      <details><summary>¿Dónde puedo conocer más sobre la marca?</summary><p>Encontranos en Instagram: <a href={links.instagram}>@32carwash</a>.</p></details>
+      <details><summary>¿Dónde puedo conocer más sobre la marca?</summary><p>Encontranos en Instagram.<a href={links.instagram}>@32carwash</a></p></details>
     </div>
   </section>
 })

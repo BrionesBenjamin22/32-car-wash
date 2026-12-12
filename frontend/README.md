@@ -4,15 +4,23 @@ Landing comercial pública en React, TypeScript, Vite y CSS nativo. Dirección v
 
 ## Composición y responsabilidades
 
+En la cabecera, «Tienda online» mantiene un único enlace a Tiendanube con un icono SVG decorativo. Hasta 900 px se presenta como enlace naranja junto al menú. En escritorio lleva fondo naranja. Al pasar el cursor o enfocar con el teclado, el icono sube 2 px y aumenta un 8 %.
+
+Los filtros son botones redondeados de al menos 44 px de alto. El relleno naranja identifica la selección y `aria-pressed` comunica el estado. Al pasar el cursor, el borde cambia de color y el chip se eleva 2 px. Los desplazamientos se desactivan con `prefers-reduced-motion`.
+
+Los enlaces del logo y de las respuestas frecuentes tienen al menos 44 px de alto. El aviso de envío, la cobertura, las categorías y la moneda usan al menos 12 px. Las notas del pie y los beneficios comparten 13 px e interlineado de 1,5. Hasta 380 px los beneficios se muestran en una columna.
+
+`tests/verify-catalog.mjs` comprueba el foco al salir del menú en ambas direcciones, el tamaño de los enlaces, la tipografía comercial, el ajuste de los filtros y la ubicación del aviso de precios en 320 × 640, 390 × 844, 844 × 390 y 720 × 450.
+
 La cabecera y el pie comparten `public/images/logo.webp` (460 × 134 px, WebP sin pérdida con canal alfa). Al reemplazarlo, conservá la transparencia entre las letras y verificá los bordes sobre `#080807` y `#111110`. Ambos enlaces apuntan a `#inicio` y se anuncian como «32 CarWash, inicio».
 
 `src/App.tsx` compone aviso/header, hero, beneficios, catálogo, combo exterior, categorías, resultados, marca, FAQ, cierre y footer. Mantiene únicamente la categoría seleccionada y obtiene combo/revividor del snapshot por su categoría. El hero recibe el Combo exterior del snapshot y presenta precio, contenido, imagen prioritaria y enlace directo a Tiendanube; conserva el acceso secundario al catálogo.
 
 | Archivo | Responsabilidad |
 | --- | --- |
-| `src/components/Header.tsx` | Header sticky, aviso de envío gratis en CABA y provincia de Buenos Aires, tienda visible en móvil, menú desplegable con Escape y cierre al navegar/cambiar a desktop. |
+| `src/components/Header.tsx` | Cabecera fija, aviso de envío y acceso a la tienda. El menú se cierra al navegar, al pasar a escritorio o al salir con Tab o Mayús + Tab. Escape devuelve el foco al botón. |
 | `src/components/LandingSections.tsx` | Hero, beneficios SVG, categorías 7/5, identidad, FAQ nativas y cierre. El hero destaca el envío gratis junto al precio en desktop y debajo en móvil. Las categorías seleccionan Lavado/Neumáticos y navegan a `#productos`; con teclas modificadoras preservan la navegación nativa. |
-| `src/components/ProductGrid.tsx` | Todos/Combos/Lavado/Accesorios/Neumáticos, recuento anunciado y grilla completa: tres columnas en desktop, dos hasta 1000 px y una debajo de 350 px. Reemplaza `CatalogCarousel.tsx`. |
+| `src/components/ProductGrid.tsx` | Los cinco filtros se distribuyen en filas sin desplazamiento horizontal. El recuento se anuncia al cambiar de categoría. La fecha de revisión y las condiciones se muestran antes de la grilla de tres columnas, dos hasta 1000 px y una hasta 350 px. |
 | `src/components/ProductCard.tsx` | Foto sin mezcla de color, categoría, nombre completo, precio ARS y enlace individual siempre visible. No se inventan promociones. |
 | `src/components/FeaturedCombo.tsx` | Foto editorial, contenido comercial confirmado, precio recibido desde el mismo snapshot y envío gratis resaltado con cobertura en una segunda línea. |
 | `src/components/ResultsComparator.tsx` | Dos recortes alineados aproximadamente, range nativo con teclado/mouse/touch y `touch-action: pan-y`. Inicia al 50%; la imagen original completa funciona sin JavaScript. |
