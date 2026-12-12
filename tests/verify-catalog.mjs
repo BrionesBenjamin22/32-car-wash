@@ -118,7 +118,22 @@ try {
       assert.equal((await card.locator('.price-block strong').innerText()).replace(/\s/g, ''), price)
       assert.equal(new URL(await card.locator('.product-detail').getAttribute('href')).pathname, slug)
       assert.equal(await card.locator('.product-detail').getAttribute('target'), '_blank')
-
+      if (index === 5) {
+        const image = card.locator('.product-image img')
+        assert.match(await image.getAttribute('src'), /tire-gel-white-product\.webp$/)
+        const sources = (await image.getAttribute('srcset')).split(',').map(source => source.trim().split(/\s+/)[0])
+        assert.deepEqual(sources, [400, 640, 800, 1103].map(width => width === 1103 ? '/images/tire-gel-white-product.webp' : `/images/tire-gel-white-product-${width}.webp`))
+        assert.match(await image.evaluate(node => node.currentSrc), /tire-gel-white-product(?:-400|-640|-800)?\.webp$/)
+        if (width === 1920 || width === 390) {
+          await page.emulateMedia({ reducedMotion: 'reduce' })
+          await card.scrollIntoViewIfNeeded()
+          await image.evaluate(node => node.decode())
+          assert.ok(await image.evaluate(node => node.naturalWidth > 0), 'foto del revividor cargada antes de la captura')
+          await settle(page)
+          await card.screenshot({ path: `${artifacts}/tire-gel-white-card-${width}.png` })
+          await page.emulateMedia({ reducedMotion: 'no-preference' })
+        }
+      }
     }
     assert.equal((await page.locator('.combo-price > strong').innerText()).replace(/\s/g, ''), expectedProducts[0][1])
     assert.equal(await page.locator('.combo-copy > .btn').getAttribute('href'), new URL(expectedProducts[0][2], shop).href)

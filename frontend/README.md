@@ -43,7 +43,8 @@ Las imágenes de producción son 23 WebP en `public/images/`, con dimensiones re
 | `Shampoo + revividor.jpg` | `shampoo-gel-editorial.webp`, `shampoo-gel-editorial-640.webp` | Identidad sobre fondo rojo. |
 | `Shampoo - fondo blanco.jpg` | `shampoo-product.webp`, variantes `-400`, `-640` | Card, fondo original blanco. |
 | `Shampoo - espuma.jpg` | `shampoo-foam.webp`, `shampoo-foam-640.webp` | Categoría Lavado. |
-| `Revividor - piso.jpg` | `tire-gel-product.webp`, variantes `-400`, `-640`, `-800` | Categoría Neumáticos y card. |
+| `Revividor - piso.jpg` | `tire-gel-product.webp`, variantes `-400`, `-640`, `-800` | Categoría Neumáticos. |
+| `32-CarWash-Gel-Revividor-500ml-con-aplicador.png` | `tire-gel-white-product.webp`, variantes `-400`, `-640`, `-800` | Card del catálogo con fondo blanco. |
 | `Combo - piso.jpg` | `exterior-combo-product.webp`, variantes `-400`, `-640` | Card Combo exterior. |
 | `Combo completo.jpg` | `exterior-combo-editorial.webp`, `exterior-combo-editorial-640.webp` | Sección destacada crema. |
 | `Antes_despues.jpg` | `tire-before-after.webp`, `tire-before-after-640.webp`, `tire-before.webp`, `tire-after.webp` | Original estático y recortes del comparador. |
