@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright'
+import { startPagesServer } from './helpers/pages-server.mjs'
+
+const { server, url } = await startPagesServer()
+const browser = await chromium.launch({
+  headless: true,
+  ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
+})
+
+try {
+  const page = await browser.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  await page.route('https://tiendadefelipekaisser.mitiendanube.com/**', route => route.fulfill({
+    status: 200,
+    contentType: 'text/html',
+    body: '<!doctype html><title>Destino de Tiendanube</title>',
+  }))
+
+  const indexResponse = await page.goto(url, { waitUntil: 'networkidle' })
+  assert.equal(indexResponse.status(), 200)
+  const productPaths = await page.locator('.product-image').evaluateAll(images => images.map(image => image.getAttribute('href')))
+  assert.equal(productPaths.length, 6, 'la portada debe enlazar seis fichas de producto')
+  assert.equal(new Set(productPaths).size, 6, 'las seis fichas deben tener rutas distintas')
+
+  for (const path of productPaths) {
+    const response = await page.goto(new URL(path, url).href, { waitUntil: 'networkidle' })
+    assert.equal(response.status(), 200, `${path} responde correctamente`)
+    const heading = await page.locator('h1').innerText()
+    const visiblePrice = (await page.locator('article strong').innerText()).replace(/\s+/g, ' ').trim()
+    const blocks = await page.locator('script[type="application/ld+json"]').allTextContents()
+    assert.equal(blocks.length, 1, `${path} incluye datos estructurados`)
+    const data = JSON.parse(blocks[0])
+    assert.equal(data.length, 2, `${path} incluye Product y BreadcrumbList`)
+    const product = data.find(item => item['@type'] === 'Product')
+    assert.ok(product, `${path} incluye Product`)
+    assert.equal(product.name, heading)
+    assert.equal(product.offers?.['@type'], 'Offer')
+    assert.equal(product.offers.priceCurrency, 'ARS')
+    assert.ok(Number.isFinite(product.offers.price) && product.offers.price > 0)
+    assert.ok(visiblePrice.includes(new Intl.NumberFormat('es-AR').format(product.offers.price)), `${path} muestra el precio declarado`)
+    const offerUrl = new URL(product.offers.url)
+    assert.equal(offerUrl.protocol, 'https:')
+    assert.equal(offerUrl.hostname, 'tiendadefelipekaisser.mitiendanube.com')
+    assert.match(offerUrl.pathname, /^\/productos\//)
+    assert.equal(product.offers.availability, undefined, 'no se declara disponibilidad no sincronizada')
+    assert.equal(product.aggregateRating, undefined, 'no se inventan calificaciones')
+    assert.equal(product.review, undefined, 'no se inventan reseñas')
+
+    const button = page.getByRole('link', { name: /Comprar en Tiendanube/ })
+    assert.equal(await button.count(), 1, `${path} expone un botón de compra principal`)
+    const buttonUrl = new URL(await button.getAttribute('href'))
+    assert.equal(buttonUrl.hostname, offerUrl.hostname)
+    assert.equal(buttonUrl.pathname, offerUrl.pathname)
+    await Promise.all([
+      page.waitForURL(target => target.hostname === offerUrl.hostname && target.pathname === offerUrl.pathname),
+      button.click(),
+    ])
+    assert.equal(new URL(page.url()).pathname, offerUrl.pathname, `${path} lleva a su producto real en Tiendanube`)
+  }
+
+  assert.deepEqual(errors, [], 'el navegador no debe emitir errores de consola ni de página')
+  console.log('PASS: seis fichas, Offers ARS verificables, botones de compra y consola limpia.')
+} finally {
+  await browser.close()
+  if (server) await new Promise(done => server.close(done))
+}

@@ -113,6 +113,15 @@ Producción requiere origen HTTPS y modo explícito para emitir `index,follow`, 
 
 El H1 describe la línea de productos y el texto promocional sigue destacando el combo. La precarga responsive usa el mismo recurso que la foto principal. El catálogo enlaza cada imagen y nombre con una ficha pública en `/productos/<slug>`. Comprar abre Tiendanube. Los enlaces de compra de las tarjetas y las fichas usan utm_source=32carwash.com, utm_medium=referral, utm_campaign=catalogo o ficha y utm_content con el ID público del producto. Permiten atribución en destino sin instalar scripts de analítica.
 
-`src/catalog/details.ts` asocia cada ID del snapshot con su URL estable, título, resumen, consejo y dos productos relacionados. Al cambiar el catálogo, revisar esas referencias, las FAQ y los datos de uso. ProductPage presenta contenido estático, precio de referencia fechado y navegación nativa. No requiere sesión, hooks ni solicitudes. En desarrollo Vite muestra las fichas con React. Para validar metadatos y navegación sin JavaScript usar el build y `node tests/verify-publication.mjs`.
+`src/catalog/details.ts` asocia cada ID del snapshot con su URL estable, título, resumen, consejo y dos productos relacionados. Al cambiar el catálogo, revisar esas referencias, las FAQ y los datos de uso. ProductPage presenta contenido estático, precio de referencia fechado y navegación nativa. No requiere sesión, hooks ni solicitudes. En producción, `scripts/prerender.mjs` añade a cada Product un Offer con ese precio ARS visible y el enlace HTTPS real de Tiendanube. No incluye stock, reseñas ni calificaciones porque no hay sincronización o fuente verificable. En desarrollo Vite muestra las fichas con React. Para validar metadatos, la oferta y el clic del botón principal en PowerShell, ejecutar:
+
+```powershell
+$env:VITE_SITE_URL = 'https://32carwash.com'
+$env:VITE_PUBLICATION_ENV = 'production'
+pnpm build
+pnpm test:offers
+```
+
+`tests/verify-product-offers.mjs` abre las seis páginas prerenderizadas completas con Chromium headless, verifica que el Product/Offer coincida con el precio visible, recorre los destinos comerciales reales mediante una respuesta simulada y falla ante cualquier error de consola.
 
 Cloudflare Bulk Redirects tiene activa la lista carwash_pages para 32-car-wash.pages.dev. El 301 conserva ruta y consulta y excluye subdominios. Tras publicar, comprobar las siete URL del sitemap y solicitar su lectura en Search Console con la propiedad verificada.

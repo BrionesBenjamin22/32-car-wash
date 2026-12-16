@@ -38,7 +38,18 @@ try {
     const image = origin + (detail?.product?.image || '/social-card.png')
     const alt = detail?.product?.name || '32 CarWash · Productos para el cuidado automotor'
     const data = detail && !isPrivacy ? [
-      schema('Product', { name: detail.title, description: detail.product.description, url, image }),
+      schema('Product', {
+        name: detail.title,
+        description: detail.product.description,
+        url,
+        image,
+        offers: {
+          '@type': 'Offer',
+          url: detail.product.url,
+          priceCurrency: detail.product.currency,
+          price: detail.product.price,
+        },
+      }),
       schema('BreadcrumbList', { itemListElement: [
         entry('32 CarWash', site, 1), entry('Productos', site + '#productos', 2), entry(detail.title, url, 3),
       ] }),

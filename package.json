@@ -18,6 +18,7 @@
     "maintenance:clean": "node scripts/maintenance.mjs clean",
     "security:scan": "node scripts/security-scan.mjs",
     "test:publication": "node --test tests/publication.test.mjs tests/maintenance.test.mjs",
+    "test:offers": "node tests/verify-product-offers.mjs",
     "test:privacy": "node tests/verify-privacy.mjs",
     "test:analytics": "node tests/verify-analytics.mjs",
     "test:browser": "node tests/verify-catalog.mjs && node tests/verify-publication.mjs && node tests/verify-privacy.mjs && node tests/verify-analytics.mjs"
