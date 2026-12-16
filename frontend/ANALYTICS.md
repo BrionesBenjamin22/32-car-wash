@@ -18,7 +18,16 @@ Cada elemento disponible contiene `item_id`, `item_name`, `item_category`, `pric
 
 ## Configuración de GTM y GA4
 
-El frontend solo coloca estos eventos en `dataLayer`; antes de cada evento limpia `ecommerce` para que GTM no reutilice productos de una acción anterior. No cambia ni publica el contenedor remoto. En GTM, mantener las etiquetas subordinadas a `analytics_storage` y Consent Mode, sin etiquetas publicitarias. Crear activadores de evento personalizado que coincidan exactamente con `view_item`, `select_item` y `click_tiendanube`, y etiquetas de evento GA4 correspondientes que lean el objeto ecommerce estándar de `dataLayer`. Pasar `section`, `button_location` y `destination` como parámetros de evento. En GA4, registrar `section` y `button_location` como dimensiones personalizadas de evento si se necesitan en informes.
+El frontend limpia `ecommerce` antes de cada evento para evitar reutilizar productos de una acción anterior. La publicación de la web y la del contenedor GTM son independientes. Mantener el consentimiento analítico y los permisos publicitarios denegados hasta la decisión del visitante. Al aceptar, solo se concede el almacenamiento analítico.
+
+En el contenedor `GTM-TJ3RJGRT`, usar dos etiquetas con activadores excluyentes para el flujo `G-39NTM0NXBQ`.
+
+| Etiqueta | Activador | Datos enviados |
+| --- | --- | --- |
+| GA4 - Eventos comerciales 32 CarWash | Expresión regular `^(view_item\|select_item)$` | Nombre dinámico `{{Event}}`, comercio electrónico desde la capa de datos, sección y botón |
+| GA4 - Clic a Tiendanube | Coincidencia exacta `click_tiendanube` | Evento personalizado, sin envío automático de comercio electrónico. Incluye `section`, `button_location` y `destination` |
+
+Cuando hay un producto asociado, la etiqueta de clic usa variables de capa de datos de versión 2 para leer `ecommerce.items.0.item_id`, `ecommerce.items.0.item_name`, `ecommerce.items.0.item_category`, `ecommerce.items.0.price` y `ecommerce.currency`. Los parámetros correspondientes son `product_id`, `product_name`, `product_category`, `product_price` y `currency`. El precio es de referencia. Los enlaces generales a la tienda pueden omitir los datos del artículo. Registrar en GA4 las dimensiones personalizadas de evento que se necesiten para informes, por ejemplo `section`, `button_location` y `product_name`.
 
 Antes de publicar cambios del contenedor, comprobar en Tag Assistant que cada acción genera una sola etiqueta después de conceder Analytics, que rechazar/revocar no genera etiquetas y que no se activan etiquetas de anuncios. Comprobar `view_item`, `select_item` y `click_tiendanube` en DebugView, incluidos los datos ecommerce. Esta verificación requiere acceso al contenedor GTM y a la propiedad GA4; las pruebas locales del repositorio no acreditan la configuración remota.
 
