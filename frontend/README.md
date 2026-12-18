@@ -76,7 +76,7 @@ Las fotografías existentes de accesorios permanecen en `public/images/catalog/`
 
 ## Datos, contratos y seguridad
 
-El snapshot revisado el 8 de diciembre de 2026 sigue siendo la fuente temporal. Precios aprobados en ARS: Combo 39990; Shampoo 8990; Aplicador 2390; Manopla 6390; Microfibra 5590; Revividor con aplicador de regalo 14990. La FAQ y el destacado reciben el precio del combo desde esa misma fuente. Se muestran importes sin centavos mediante Intl y moneda ARS explícita.
+El snapshot revisado el 18 de diciembre de 2026 sigue siendo la fuente temporal. Precios publicados verificados en ARS: Combo 39990; Shampoo 8990; Aplicador 2390; Manopla 6390; Microfibra 5590; Revividor con aplicador de regalo 14990. La FAQ y el destacado reciben el precio del combo desde esa misma fuente. Se muestran importes sin centavos mediante Intl y moneda ARS explícita.
 
 Todos los botones de compra conservan las fichas reales de Tiendanube. El frontend pide confirmar precio, disponibilidad y condiciones en la tienda. El envío gratis del Combo exterior aplica en CABA y provincia de Buenos Aires; los envíos al resto del país conservan sus condiciones publicadas en tienda. Instagram es el único enlace social configurado. La página no solicita información personal, no procesa pagos y no requiere roles o credenciales. La API inactiva, su cliente y su hook fueron retirados; no hay operaciones de edición ni endpoints de historial.
 

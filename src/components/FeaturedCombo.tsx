@@ -16,9 +16,9 @@ export const FeaturedCombo = memo(function FeaturedCombo({ product }: { product:
         <ul className="combo-contents">
           <li>Shampoo 32 CarWash <span>500 ml</span></li>
           <li>Gel revividor de neumáticos <span>500 ml</span></li>
-          <li>Aplicador para gel Laffite</li>
-          <li>Guante manopla Laffite</li>
-          <li>Microfibra Laffite <span>60 × 40 cm</span></li>
+          <li>Aplicador de espuma Laffitte LED10D <span>10 cm</span></li>
+          <li>Manopla de lavado de microfibra Laffitte <span>25 × 15 cm</span></li>
+          <li>Paño de secado de microfibra Laffitte <span>60 × 40 cm</span></li>
         </ul>
         <div className="combo-price"><strong>{formatPrice(product.price, product.currency)}</strong><span>{product.currency}</span><span className="shipping-tag"><strong>Envío gratis</strong><span>En CABA y provincia de Buenos Aires</span></span></div>
         <a className="btn orange" href={product.url || links.shop} onClick={() => trackTiendanubeClick(product, { section: 'combo', buttonLocation: 'ver_combo_completo' })}>Ver combo completo <span className="arrow" aria-hidden="true">↗</span></a>

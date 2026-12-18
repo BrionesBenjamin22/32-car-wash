@@ -1,16 +1,16 @@
 import type { CatalogProduct } from './types'
 
-export const catalogSnapshotCheckedAt = '2026-12-08'
-export const catalogSnapshotCheckedLabel = '8 de diciembre de 2026'
+export const catalogSnapshotCheckedAt = '2026-12-18'
+export const catalogSnapshotCheckedLabel = '18 de diciembre de 2026'
 export const catalogSnapshotSource = 'https://tiendadefelipekaisser.mitiendanube.com/productos/'
 
-// Snapshot editorial verificado en el storefront público el 8 de diciembre de 2026.
+// Snapshot editorial verificado en el storefront público el 18 de diciembre de 2026.
 // Los precios pueden cambiar; cada ficha lleva a la tienda para confirmar el valor actual.
 export const catalogSnapshot: CatalogProduct[] = [
   {
     id: 'combo-completo-32-car-wash-con-envio-gratis-1bglk',
     name: 'Combo exterior',
-    description: 'Todo para lavar la carrocería, secarla y darle un acabado satinado a los neumáticos. Incluye shampoo 32 Car Wash de 500 ml, gel revividor de neumáticos 32 Car Wash de 500 ml, aplicador para gel Laffite, guante manopla Laffite y paño de microfibra Laffite de 60 × 40 cm. Incluye envío gratis en CABA y provincia de Buenos Aires.',
+    description: 'Todo para lavar la carrocería, secarla y darle un acabado satinado a los neumáticos. Incluye shampoo 32 Car Wash de 500 ml, gel revividor de neumáticos 32 Car Wash de 500 ml, aplicador de espuma Laffitte LED10D para gel de 10 cm, manopla de lavado de microfibra Laffitte de 25 × 15 cm y paño de secado de microfibra Laffitte de 60 × 40 cm. Incluye envío gratis en CABA y provincia de Buenos Aires.',
     image: '/images/exterior-combo-product.webp',
     images: ['/images/exterior-combo-product.webp', '/images/catalog/product-1.webp'],
     imageSourceUrls: ['https://dcdn-us.mitiendanube.com/stores/008/415/125/products/70d1996e-521d-4d7a-931f-58d3b2b7e087-93b404d96cad79c9d017966678903570-1024-1024.webp', 'https://dcdn-us.mitiendanube.com/stores/008/415/125/products/4a1faa9b-bbd6-4b26-be0f-ba60d010ae96-597423abe3f310057f17966678943099-1024-1024.webp'],
@@ -31,7 +31,7 @@ export const catalogSnapshot: CatalogProduct[] = [
   },
   {
     id: 'pad-aplicador-para-gel-revividor-1jwey',
-    name: 'Aplicador para gel Laffite',
+    name: 'Aplicador de espuma Laffitte LED10D para gel – 10 cm',
     description: 'Pad redondo azul para distribuir el Gel Revividor sobre el lateral del neumático. Incluye un pad aplicador.',
     image: '/images/catalog/product-3.webp',
     images: ['/images/catalog/product-3.webp', '/images/catalog/product-4.webp'],
@@ -42,7 +42,7 @@ export const catalogSnapshot: CatalogProduct[] = [
   },
   {
     id: 'manopla-de-lavado-laffitte-chenille-ycl48',
-    name: 'Guante manopla Laffite',
+    name: 'Manopla de lavado de microfibra Laffitte – 25 × 15 cm',
     description: 'Manopla naranja con terminaciones de chenille y puño elástico. Usala con shampoo para lavar la carrocería. Incluye una manopla.',
     image: '/images/catalog/product-5.webp',
     images: ['/images/catalog/product-5.webp', '/images/catalog/product-6.webp'],
@@ -53,7 +53,7 @@ export const catalogSnapshot: CatalogProduct[] = [
   },
   {
     id: 'pano-de-secado-laffitte-60-40-cm-j18ry',
-    name: 'Microfibra 60x40 Laffite',
+    name: 'Paño de secado de microfibra Laffitte – 60 × 40 cm',
     description: 'Paño azul para secar la carrocería después del lavado. Mide 60 × 40 cm y tiene un gramaje de 400 g/m². Incluye un paño.',
     image: '/images/catalog/product-7.webp',
     images: ['/images/catalog/product-7.webp', '/images/catalog/product-8.webp'],

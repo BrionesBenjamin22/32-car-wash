@@ -12,9 +12,9 @@ const sizes = [[1920, 1080], [1440, 900], [1280, 720], [768, 1024], [390, 844], 
 const expectedProducts = [
   ['Combo exterior', '$39.990', '/productos/combo-completo-32-car-wash-con-envio-gratis-1bglk/'],
   ['Shampoo para Autos 500 ml', '$8.990', '/productos/shampoo-para-autos-32-car-wash-500-ml-1i2wa/'],
-  ['Aplicador para gel Laffite', '$2.390', '/productos/pad-aplicador-para-gel-revividor-1jwey/'],
-  ['Guante manopla Laffite', '$6.390', '/productos/manopla-de-lavado-laffitte-chenille-ycl48/'],
-  ['Microfibra 60x40 Laffite', '$5.590', '/productos/pano-de-secado-laffitte-60-40-cm-j18ry/'],
+  ['Aplicador de espuma Laffitte LED10D para gel – 10 cm', '$2.390', '/productos/pad-aplicador-para-gel-revividor-1jwey/'],
+  ['Manopla de lavado de microfibra Laffitte – 25 × 15 cm', '$6.390', '/productos/manopla-de-lavado-laffitte-chenille-ycl48/'],
+  ['Paño de secado de microfibra Laffitte – 60 × 40 cm', '$5.590', '/productos/pano-de-secado-laffitte-60-40-cm-j18ry/'],
   ['Gel Revividor de Neumáticos 500 ml + aplicador de regalo', '$14.990', '/productos/gel-revividor-de-neumaticos-1xoz3/'],
 ]
 

@@ -74,7 +74,7 @@ export const FAQSection = memo(function FAQSection({ combo }: { combo: CatalogPr
       <details><summary>¿Realizan envíos?</summary><p>Realizan envíos a todo el país. El envío gratis del Combo exterior aplica en CABA y provincia de Buenos Aires. Consultá en la tienda online las condiciones, costos y plazos para tu localidad.</p></details>
       <details><summary>¿Qué necesito para lavar el auto en casa?</summary><p>Usá shampoo para autos y una manopla de lavado. Después del enjuague, secá la carrocería con un paño de microfibra limpio.</p></details>
       <details><summary>¿Cómo se diluye el shampoo 32 CarWash?</summary><p>Mezclá 50 ml de shampoo en 10 litros de agua hasta formar espuma. Lavá con una manopla y enjuagá con abundante agua.</p></details>
-      <details><summary>¿Qué productos son de marca propia?</summary><p>El shampoo para autos y el gel revividor de neumáticos son de 32 CarWash. La manopla, el paño y el aplicador del combo son de Laffite.</p></details>
+      <details><summary>¿Qué productos son de marca propia?</summary><p>El shampoo para autos y el gel revividor de neumáticos son de 32 CarWash. La manopla, el paño y el aplicador del combo son de Laffitte.</p></details>
       <details><summary>¿Dónde puedo conocer más sobre la marca?</summary><p>Encontranos en Instagram.<a href={links.instagram}>@32carwash</a></p></details>
     </div>
   </section>
