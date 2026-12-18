@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { mkdir, writeFile } from 'node:fs/promises'
-import { spawn } from 'node:child_process'
-import { resolve } from 'node:path'
+import { createServer } from 'vite'
+import { startPagesServer } from './helpers/pages-server.mjs'
 import { chromium } from 'playwright'
-const servers = []
+let devServer
+let previewServer
 const artifacts = 'output/playwright'
-const base = process.env.TEST_BASE_URL || 'http://127.0.0.1:5173'
-const preview = process.env.TEST_PREVIEW_URL || 'http://127.0.0.1:4173'
+let base = process.env.TEST_BASE_URL
+let preview = process.env.TEST_PREVIEW_URL
 const shop = 'https://tiendadefelipekaisser.mitiendanube.com/'
 const sizes = [[1920, 1080], [1440, 900], [1280, 720], [768, 1024], [390, 844], [360, 800]]
 const expectedProducts = [
@@ -18,15 +19,29 @@ const expectedProducts = [
   ['Gel Revividor de Neumáticos 500 ml + aplicador de regalo', '$14.990', '/productos/gel-revividor-de-neumaticos-1xoz3/'],
 ]
 
-async function startServer(args, url, script = resolve('node_modules/vite/bin/vite.js')) {
-  const server = spawn(process.execPath, [script, ...args], { stdio: 'ignore', windowsHide: true })
-  servers.push(server)
-  for (let attempt = 0; attempt < 80; attempt += 1) {
-    try { if ((await fetch(url)).ok) return } catch {}
-    if (server.exitCode !== null) throw new Error(`Vite finalizó antes de iniciar en ${url}`)
-    await new Promise(done => setTimeout(done, 250))
+async function verifyIdentity(url, isPreview) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(10000) })
+  assert.ok(response.ok, `HTTP ${response.status} en ${url}`)
+  const html = await response.text()
+  assert.match(html, /<title>[^<]*32 CarWash/i, `identidad de la aplicación en ${url}`)
+  if (isPreview) assert.match(html, /class="product-card"/, 'preview prerenderizado')
+  else assert.match(html, /src="\/src\/main\.tsx"/, 'entrada de desarrollo')
+}
+
+async function loadCatalog(page, url, javascript = true) {
+  const response = await page.goto(url, { waitUntil: 'load' })
+  assert.ok(response?.ok(), `HTTP ${response?.status()} en ${url}`)
+  await page.getByRole('heading', { level: 1, name: 'Productos de limpieza y detailing automotor' }).waitFor()
+  await page.waitForFunction(() => document.querySelectorAll('.product-card').length === 6)
+  if (javascript) {
+    await page.locator('html.js').waitFor({ state: 'attached' })
+    const banner = page.locator('.cookie-banner')
+    if (await banner.isVisible()) {
+      await page.getByRole('button', { name: 'Rechazar opcionales', exact: true }).click()
+      await banner.waitFor({ state: 'hidden' })
+    }
   }
-  throw new Error(`Vite no respondió en ${url}`)
+  await settle(page)
 }
 
 async function settle(page) {
@@ -62,8 +77,19 @@ const failures = []
 const report = []
 try {
   await mkdir(artifacts, { recursive: true })
-  if (!process.env.TEST_BASE_URL) await startServer(['--host', '127.0.0.1', '--port', '5173', '--strictPort'], base)
-  if (!process.env.TEST_PREVIEW_URL) await startServer(['--port', '4173'], preview, resolve('tests/helpers/pages-server.mjs'))
+  if (!base) {
+    devServer = await createServer({ server: { host: '127.0.0.1', port: 0, strictPort: true } })
+    await devServer.listen()
+    base = `http://127.0.0.1:${devServer.httpServer.address().port}`
+  }
+  if (!preview) {
+    const started = await startPagesServer()
+    previewServer = started.server
+    preview = started.url
+  }
+  await verifyIdentity(base, false)
+  await verifyIdentity(preview, true)
+  console.log(`CHECK: desarrollo ${base}, preview ${preview}`)
   browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}) })
   for (const [width, height] of sizes) {
     const page = await browser.newPage({ viewport: { width, height }, hasTouch: width <= 768 })
@@ -72,8 +98,7 @@ try {
     page.on('request', request => { if (request.url().includes('/api/v1/catalog')) apiRequests.push(request.url()) })
     page.on('pageerror', error => failures.push(`pageerror ${width}: ${error.message}`))
     page.on('console', message => { if (message.type() === 'error') failures.push(`console ${width}: ${message.text()}`) })
-    await page.goto(preview, { waitUntil: 'networkidle' })
-    if (await page.locator('.cookie-banner').count()) await page.getByRole('button', { name: 'Rechazar opcionales', exact: true }).click()
+    await loadCatalog(page, preview)
     console.log(`CHECK: ${width}x${height}, página cargada`)
     await settle(page)
     await page.screenshot({ path: `${artifacts}/landing-${width}.png` })
@@ -253,7 +278,7 @@ try {
 
   for (const [width, height] of [[320, 640], [390, 844], [844, 390], [720, 450]]) {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
-    await page.goto(preview, { waitUntil: 'networkidle' })
+    await loadCatalog(page, preview)
     const menu = page.locator('.menu')
     const buy = page.getByRole('link', { name: 'Comprar combo exterior' })
     await menu.press('Enter')
@@ -287,12 +312,12 @@ try {
   }
 
   const reduced = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
-  await reduced.goto(preview, { waitUntil: 'networkidle' })
+  await loadCatalog(reduced, preview)
   const comboHref = await reduced.getByRole('link', { name: 'Comprar combo exterior' }).getAttribute('href')
   await reduced.route(comboHref, route => route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Producto interceptado</title>' }))
   await reduced.getByRole('link', { name: 'Comprar combo exterior' }).click()
   assert.equal(new URL(reduced.url()).pathname, new URL(comboHref).pathname, 'CTA navega a la ficha real del combo')
-  await reduced.goto(preview, { waitUntil: 'networkidle' })
+  await loadCatalog(reduced, preview)
   assert.equal(await reduced.locator('h1').evaluate(node => getComputedStyle(node).animationName), 'none')
   assert.equal(await reduced.evaluate(() => getComputedStyle(document.documentElement).scrollBehavior), 'auto')
   for (const selector of ['.header-cta svg', '.filters .filter:first-child']) {
@@ -305,7 +330,7 @@ try {
   await reduced.close()
 
   const noJs = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
-  await noJs.goto(preview, { waitUntil: 'networkidle' })
+  await loadCatalog(noJs, preview, false)
   assert.equal(await noJs.locator('h1').count(), 1)
   assert.equal(await noJs.locator('.product-card').count(), 6)
   assert.equal(await noJs.locator('.comparison-fallback').isVisible(), true)
@@ -319,14 +344,28 @@ try {
   // A hydrated development build is checked separately from the prerendered preview.
   const dev = await browser.newPage()
   dev.on('pageerror', error => failures.push(`dev: ${error.message}`))
-  await dev.goto(base, { waitUntil: 'networkidle' })
+  await loadCatalog(dev, base)
   await dev.getByRole('button', { name: 'Combos', exact: true }).click()
   assert.equal(await dev.locator('.product-card').count(), 1)
   await dev.close()
   assert.deepEqual(failures, [], 'sin errores de consola ni hidratación')
   await writeFile(`${artifacts}/verification.json`, `${JSON.stringify({ report, failures, reducedMotion: true, prerenderWithoutJavaScript: true }, null, 2)}\n`)
   console.log('PASS: movimiento reducido, prerender sin JS, desarrollo y consola. Capturas en output/playwright/.')
+} catch (error) {
+  failures.push(error.stack || String(error))
+  const pages = browser?.contexts().flatMap(context => context.pages()) || []
+  for (const [index, page] of pages.entries()) {
+    try {
+      await page.screenshot({ path: `${artifacts}/failure-${index}.png`, fullPage: true, timeout: 5000 })
+      await writeFile(`${artifacts}/failure-${index}.html`, await page.content())
+    } catch (captureError) { console.error('Error al capturar evidencia:', captureError) }
+  }
+  await writeFile(`${artifacts}/verification.json`, JSON.stringify({ report, failures, base, preview }, null, 2))
+  throw error
 } finally {
-  await browser?.close()
-  for (const server of servers) server.kill()
+  await Promise.allSettled([
+    browser?.close(),
+    devServer?.close(),
+    previewServer && new Promise(done => previewServer.close(done)),
+  ])
 }

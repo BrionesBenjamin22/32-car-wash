@@ -125,3 +125,9 @@ pnpm test:offers
 `tests/verify-product-offers.mjs` abre las seis páginas prerenderizadas completas con Chromium headless, verifica que el Product/Offer coincida con el precio visible, recorre los destinos comerciales reales mediante una respuesta simulada y falla ante cualquier error de consola.
 
 Cloudflare Bulk Redirects tiene activa la lista carwash_pages para 32-car-wash.pages.dev. El 301 conserva ruta y consulta y excluye subdominios. Tras publicar, comprobar las siete URL del sitemap y solicitar su lectura en Search Console con la propiedad verificada.
+
+### Pruebas de catálogo y comparación visual
+
+Ejecutar `pnpm build` y `node tests/verify-catalog.mjs`. El script inicia Vite y el servidor estático de preview en puertos asignados por el sistema, valida la identidad de ambos y espera la carga de los componentes, fuentes e imágenes. Si falla, guarda el diagnóstico en `output/playwright/verification.json` y, cuando hay una página abierta, una captura y el HTML. Los servidores locales se cierran al terminar. Se pueden indicar servidores externos mediante `TEST_BASE_URL` y `TEST_PREVIEW_URL`.
+
+Para reproducir la evidencia anterior/posterior, compilar el commit `897d2ed` en una copia independiente del repositorio con las mismas dependencias y configuración de preview. Copiar su carpeta `dist` a `output/playwright/baseline-dist-897d2ed` (o indicar su ruta mediante `BASELINE_DIST`). Compilar la versión actual y ejecutar `node tests/capture-comparison.mjs`. Las 80 capturas, el manifiesto y el índice HTML de comparación se guardan en `output/playwright/comparison/`. Se incluyen portada, grilla, combo, pie y las seis fichas para 360, 390, 768 y 1440 px, con movimiento reducido y cookies opcionales rechazadas. Los controles fijos se ocultan solamente durante las capturas de secciones para evitar superposiciones.
