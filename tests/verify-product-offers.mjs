@@ -67,6 +67,41 @@ try {
         assert.ok((await shipping.boundingBox()).y + (await shipping.boundingBox()).height <= (await button.boundingBox()).y)
       }
     } else assert.equal(await shipping.count(), 0)
+    const relatedCards = page.locator('.related-products .related-product')
+    assert.equal(await relatedCards.count(), 2, `${path} muestra dos productos relacionados`)
+    for (const [width, height] of [[1440, 900], [390, 844], [320, 640]]) {
+      await page.setViewportSize({ width, height })
+      await relatedCards.first().scrollIntoViewIfNeeded()
+      const boxes = await Promise.all([relatedCards.first().boundingBox(), relatedCards.last().boundingBox()])
+      assert.equal(boxes[0].y, boxes[1].y, 'las tarjetas comparten una fila')
+      assert.ok(boxes[0].x + boxes[0].width <= boxes[1].x)
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      for (const card of await relatedCards.all()) {
+        assert.ok(await card.isVisible())
+        assert.match(await card.innerText(), /Ver producto/)
+        await card.locator('img').evaluate(img => img.decode())
+      }
+    }
+    const targets = await relatedCards.evaluateAll(cards => cards.map(card => ({
+      path: card.getAttribute('href'),
+      name: card.querySelector('h3').textContent,
+      price: card.querySelector('.related-product-price').textContent,
+      image: card.querySelector('img').getAttribute('src'),
+    })))
+    assert.equal(new Set(targets.map(target => target.path)).size, 2)
+    for (const [index, target] of targets.entries()) {
+      assert.ok(productPaths.includes(target.path) && target.path !== path)
+      await button.focus()
+      await page.keyboard.press('Tab')
+      if (index === 1) await page.keyboard.press('Tab')
+      assert.ok(await relatedCards.nth(index).evaluate(card => card.matches(':focus-visible')))
+      await Promise.all([page.waitForURL(new URL(target.path, url).href), page.keyboard.press('Enter')])
+      assert.equal(await page.locator('h1').innerText(), target.name)
+      assert.equal(await page.locator('article > div > strong').textContent(), target.price)
+      assert.equal(await page.locator('article > img').getAttribute('src'), target.image)
+      await page.goBack({ waitUntil: 'networkidle' })
+    }
+    assert.equal(await page.getByRole('link', { name: /Volver al catálogo/ }).getAttribute('href'), '/#productos')
     assert.equal(await button.count(), 1, `${path} expone un botón de compra principal`)
     const buttonUrl = new URL(await button.getAttribute('href'))
     assert.equal(buttonUrl.hostname, offerUrl.hostname)

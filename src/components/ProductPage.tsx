@@ -28,8 +28,20 @@ export function ProductPage({ detail }: { detail: Detail }) {
       </div>
     </article>
     <h2>Productos relacionados</h2>
-    <ul>{details.filter(item => related.some(slug => item.path === `/productos/${slug}`)).map(item =>
-      <li key={item.path}><a href={item.path}>{item.title}</a></li>)}</ul>
+    <ul className="related-products">
+      {details.filter(item => related.some(slug => item.path === `/productos/${slug}`)).map(item => (
+        <li key={item.path}>
+          <a className="related-product" href={item.path}>
+            {item.product.image && <img src={item.product.image} alt="" width="120" height="120" loading="lazy" decoding="async" />}
+            <div className="related-product-info">
+              <h3>{item.title}</h3>
+              <span className="related-product-price">{formatPrice(item.product.price, item.product.currency)} {item.product.currency}</span>
+              <span className="related-product-link">Ver producto <span aria-hidden="true">→</span></span>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
     <a href="/#productos">← Volver al catálogo</a>
   </main>
   <SiteFooter />
