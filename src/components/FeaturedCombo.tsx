@@ -20,7 +20,7 @@ export const FeaturedCombo = memo(function FeaturedCombo({ product }: { product:
           <li>Manopla de lavado de microfibra Laffitte <span>25 × 15 cm</span></li>
           <li>Paño de secado de microfibra Laffitte <span>60 × 40 cm</span></li>
         </ul>
-        <div className="combo-price"><strong>{formatPrice(product.price, product.currency)}</strong><span>{product.currency}</span><span className="shipping-tag"><strong>Envío gratis</strong><span>En CABA y provincia de Buenos Aires</span></span></div>
+        <div className="combo-price"><strong>{formatPrice(product.price, product.currency)}</strong><span>{product.currency}</span><span className="shipping-tag"><strong>Envío estándar gratis</strong></span></div>
         <a className="btn orange" href={product.url || links.shop} onClick={() => trackTiendanubeClick(product, { section: 'combo', buttonLocation: 'ver_combo_completo' })}>Ver combo completo <span className="arrow" aria-hidden="true">↗</span></a>
         <p className="commercial-note">Confirmá precio, disponibilidad y condiciones de envío en la ficha de Tiendanube.</p>
       </div>

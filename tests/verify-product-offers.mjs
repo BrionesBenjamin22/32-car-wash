@@ -31,7 +31,7 @@ try {
     const response = await page.goto(new URL(path, url).href, { waitUntil: 'networkidle' })
     assert.equal(response.status(), 200, `${path} responde correctamente`)
     const heading = await page.locator('h1').innerText()
-    const visiblePrice = (await page.locator('article strong').innerText()).replace(/\s+/g, ' ').trim()
+    const visiblePrice = (await page.locator('article > div > strong').innerText()).replace(/\s+/g, ' ').trim()
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents()
     assert.equal(blocks.length, 1, `${path} incluye datos estructurados`)
     const data = JSON.parse(blocks[0])
@@ -52,6 +52,21 @@ try {
     assert.equal(product.review, undefined, 'no se inventan reseñas')
 
     const button = page.getByRole('link', { name: /Comprar en Tiendanube/ })
+    const shipping = page.locator('.combo-shipping-terms')
+    if (path === '/productos/combo-limpieza-exterior') {
+      assert.equal(await shipping.count(), 1)
+      assert.equal(await shipping.locator('strong').innerText(), 'Envío estándar gratis para este combo.')
+      assert.equal(await shipping.locator('span').innerText(), 'Si agregás otros productos a tu compra, el costo de envío de los artículos adicionales se calculará según tu destino.')
+      await page.getByRole('button', { name: 'Rechazar opcionales', exact: true }).click()
+      for (const [width, height] of [[1440, 900], [390, 844], [320, 640]]) {
+        await page.setViewportSize({ width, height })
+        await shipping.scrollIntoViewIfNeeded()
+        assert.ok(await shipping.isVisible())
+        assert.ok(await shipping.evaluate(node => node.scrollWidth <= node.clientWidth))
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        assert.ok((await shipping.boundingBox()).y + (await shipping.boundingBox()).height <= (await button.boundingBox()).y)
+      }
+    } else assert.equal(await shipping.count(), 0)
     assert.equal(await button.count(), 1, `${path} expone un botón de compra principal`)
     const buttonUrl = new URL(await button.getAttribute('href'))
     assert.equal(buttonUrl.hostname, offerUrl.hostname)

@@ -38,7 +38,7 @@ export const Header = memo(function Header() {
   }, [menuOpen])
 
   return <>
-    <div className="shipping-notice">Envío gratis en CABA y provincia de Buenos Aires. <a href={links.shop} onClick={() => trackTiendanubeClick(null, { section: 'encabezado', buttonLocation: 'aviso_envio' })}>Consultá condiciones en la tienda.</a></div>
+    <div className="shipping-notice">Envío estándar gratis para el Combo exterior. <a href={links.shop} onClick={() => trackTiendanubeClick(null, { section: 'encabezado', buttonLocation: 'aviso_envio' })}>Consultá condiciones en la tienda.</a></div>
     <header className="header">
       <div className="wrap navline">
         <a href="#inicio" className="logo" aria-label="32 CarWash, inicio"><img src="/images/logo.webp" alt="32 CarWash" width="160" height="45" /></a>

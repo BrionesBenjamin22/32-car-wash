@@ -4,6 +4,8 @@
 .product-page h1 { font-size: clamp(32px, 4vw, 60px); margin-block: 12px 24px; }
 .product-page h2, .product-page strong { display: block; font-size: 24px; margin: 24px 0 8px; }
 .product-page p, .product-page nav { color: var(--color-text-muted); }
+.product-page .combo-shipping-terms { margin-top: 16px; font-size: 14px; line-height: 1.5; }
+.product-page .combo-shipping-terms strong { margin: 0 0 4px; color: var(--color-accent); font-size: 16px; }
 .product-page a:not(.btn), .product-page .eyebrow { color: var(--color-accent); }
 .product-page a:not(.btn) { display: inline-block; padding-block: 10px; text-decoration: underline; text-underline-offset: 4px; }
 .product-page .btn { margin-top: 20px; }

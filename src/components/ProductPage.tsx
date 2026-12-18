@@ -21,6 +21,7 @@ export function ProductPage({ detail }: { detail: Detail }) {
         <p>{product.description}</p>
         <strong>{formatPrice(product.price, product.currency)} {product.currency}</strong>
         <p>Precio de referencia al {catalogSnapshotCheckedLabel}. Confirmá precio, stock y envío en la tienda.</p>
+        {detail.path === '/productos/combo-limpieza-exterior' && <p className="combo-shipping-terms"><strong>Envío estándar gratis para este combo.</strong>{' '}<span>Si agregás otros productos a tu compra, el costo de envío de los artículos adicionales se calculará según tu destino.</span></p>}
         <a className="btn orange" href={purchaseUrl(product, 'ficha')} onClick={() => trackTiendanubeClick(product, { section: 'ficha', buttonLocation: 'comprar_ficha' })}>Comprar en Tiendanube ↗</a>
         <h2>Consejo de uso</h2>
         <p>{tip}</p>

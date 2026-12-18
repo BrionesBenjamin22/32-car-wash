@@ -110,8 +110,7 @@ try {
     assert.equal(await heroBuy.getAttribute('href'), new URL(expectedProducts[0][2], shop).href)
     assert.equal((await page.locator('.hero-price strong').innerText()).replace(/\s/g, ''), expectedProducts[0][1])
     const heroShipping = page.locator('.hero-shipping')
-    assert.equal(await heroShipping.locator('strong').innerText(), 'ENVÍO GRATIS')
-    assert.equal(await heroShipping.locator('span').innerText(), 'En CABA y toda la provincia de Buenos Aires')
+    assert.equal(await heroShipping.innerText(), 'Envío estándar gratis')
     assert.equal(await heroShipping.locator('a').count(), 0, 'aviso de envío informativo, sin interacción')
     assert.match(await page.locator('.hero-visual img').getAttribute('src'), /exterior-combo-editorial\.webp$/)
     if (width <= 390) {
@@ -141,11 +140,10 @@ try {
         assert.notEqual(await animated.evaluate(node => getComputedStyle(node).transform), 'none')
       }
     }
-    assert.match(await page.locator('.shipping-notice').innerText(), /Envío gratis en CABA y provincia de Buenos Aires/)
-    assert.equal(await page.locator('.shipping-tag strong').innerText(), 'Envío gratis')
-    assert.equal(await page.locator('.shipping-tag > span').innerText(), 'En CABA y provincia de Buenos Aires')
+    assert.match(await page.locator('.shipping-notice').innerText(), /Envío estándar gratis para el Combo exterior/)
+    assert.equal(await page.locator('.shipping-tag').innerText(), 'Envío estándar gratis')
     assert.equal(await page.locator('.shipping-tag strong').evaluate(node => getComputedStyle(node).fontSize), '14px')
-    assert.match(await page.locator('#ayuda details').nth(3).textContent(), /envío gratis en CABA y provincia de Buenos Aires/)
+    assert.match(await page.locator('#ayuda details').nth(5).textContent(), /Combo exterior incluye envío estándar gratis/)
     assert.equal(await page.locator('.product-grid').evaluate(node => getComputedStyle(node).gridTemplateColumns.split(' ').length), width > 1000 ? 3 : 2)
     const cards = page.locator('.product-card')
     assert.equal(await cards.count(), 6)
