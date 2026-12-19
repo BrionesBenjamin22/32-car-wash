@@ -75,7 +75,9 @@ try {
         assert.ok(await detailPage.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.images[0].naturalWidth > 0))
         const schema = detailPage.locator('script[type="application/ld+json"]')
         if (mode === 'production') {
-          const [product, breadcrumb] = JSON.parse(await schema.textContent())
+          const data = JSON.parse(await schema.textContent())
+          const product = data.find(item => item['@type'] === 'Product')
+          const breadcrumb = data.find(item => item['@type'] === 'BreadcrumbList')
           assert.equal(product.url, canonical)
           assert.equal(product.name, heading)
           assert.equal(breadcrumb['@type'], 'BreadcrumbList')

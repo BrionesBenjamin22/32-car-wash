@@ -138,3 +138,5 @@ Para reproducir la evidencia anterior/posterior, compilar el commit `897d2ed` en
 Los enlaces de compra en la misma pestaña esperan el callback de click_tiendanube de GTM y un mínimo de 5500 ms desde el clic, debido al envío por lotes de GA4 observado en producción. El evento tiene eventTimeout de 5500 ms y un límite local independiente de 6000 ms. Se lee el href al navegar para conservar la decoración _gl de Google. Sin consentimiento de Analytics, la navegación es inmediata. La prueba local simula GTM; validar la entrega real con `node tests/verify-analytics-production.mjs` luego del despliegue.
 
 El snapshot centraliza `brand` verificada en Tiendanube; el prerender la publica como `Product.brand` en el HTML inicial.
+
+La política común de devoluciones se genera desde una única definici?n de `Organization.hasMerchantReturnPolicy` en el prerender de portada y fichas. Declara Argentina (AR), 10 días corridos, correo, devolución gratuita sin reposición y la URL oficial de Tiendanube. El plazo de reintegro de 3 días desde la recepción se conserva en la política comercial enlazada.

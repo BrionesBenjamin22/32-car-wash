@@ -27,6 +27,16 @@ try {
   const schema = (type, properties) => ({ '@context': 'https://schema.org', '@type': type, ...properties })
   const entry = (name, item, position) => ({ '@type': 'ListItem', position, name, item })
   const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+  const organization = schema('Organization', {
+    '@id': origin + '/#organizacion', name: '32 CarWash', url: site, logo: origin + '/images/logo.webp', sameAs: ['https://www.instagram.com/32carwash/'],
+    hasMerchantReturnPolicy: {
+      '@type': 'MerchantReturnPolicy', '@id': origin + '/#politica-devoluciones', applicableCountry: 'AR',
+      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow', merchantReturnDays: 10,
+      returnMethod: 'https://schema.org/ReturnByMail', returnFees: 'https://schema.org/FreeReturn',
+      restockingFee: 0,
+      merchantReturnLink: 'https://tiendadefelipekaisser.mitiendanube.com/cambios-y-devoluciones/',
+    },
+  })
   await mkdir(resolve(root, 'dist/productos'), { recursive: true })
   for (const detail of [null, ...details, { path: '/privacidad', privacy: true }]) {
     const path = detail?.path || '/'
@@ -38,6 +48,7 @@ try {
     const image = origin + (detail?.product?.image || '/social-card.png')
     const alt = detail?.product?.name || '32 CarWash · Productos para el cuidado automotor'
     const data = detail && !isPrivacy ? [
+      organization,
       schema('Product', {
         name: detail.title,
         brand: { '@type': 'Brand', name: detail.product.brand },
@@ -55,7 +66,7 @@ try {
         entry('32 CarWash', site, 1), entry('Productos', site + '#productos', 2), entry(detail.title, url, 3),
       ] }),
     ] : isPrivacy ? [] : [
-      schema('Organization', { name: '32 CarWash', url, logo: origin + '/images/logo.webp', sameAs: ['https://www.instagram.com/32carwash/'] }),
+      organization,
       schema('WebSite', { name: '32 CarWash', url, inLanguage: 'es-AR' }),
       schema('ItemList', { itemListElement: details.map((item, i) => entry(item.title, origin + item.path, i + 1)) }),
     ]

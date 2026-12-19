@@ -40,4 +40,6 @@ Este marcado describe el snapshot público, no una conexión de backend ni un pr
 
 En producción, el sitemap incluye la portada, `/privacidad` y las seis fichas canónicas. La portada declara Organization, WebSite e ItemList; privacidad no declara schema de producto. Cada ficha declara Product con Offer y BreadcrumbList. El Offer publica el precio ARS vigente en el snapshot visible y el enlace real al producto de Tiendanube, sin afirmar disponibilidad. La CSP incorpora los hashes de los bloques JSON-LD generados. Preview conserva noindex tanto en HTML como en cabeceras y omite sitemap y JSON-LD.
 
-El cat?logo est?tico distingue el ID interno de la variante comercial de Tiendanube (`tiendanubeVariantId`, cadena). La variante alimenta los eventos GA4 sin modificar rutas ni contratos de compra.
+El catálogo estático distingue el ID interno de la variante comercial de Tiendanube (`tiendanubeVariantId`, cadena). La variante alimenta los eventos GA4 sin modificar rutas ni contratos de compra.
+
+La política común de devoluciones se genera desde una única definici?n de `Organization.hasMerchantReturnPolicy` en el prerender de portada y fichas. Declara Argentina (AR), 10 días corridos, correo, devolución gratuita sin reposición y la URL oficial de Tiendanube. El plazo de reintegro de 3 días desde la recepción se conserva en la política comercial enlazada.
