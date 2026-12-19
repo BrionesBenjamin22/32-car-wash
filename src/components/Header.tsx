@@ -38,12 +38,12 @@ export const Header = memo(function Header() {
   }, [menuOpen])
 
   return <>
-    <div className="shipping-notice">Envío estándar gratis para el Combo exterior. <a href={links.shop} onClick={() => trackTiendanubeClick(null, { section: 'encabezado', buttonLocation: 'aviso_envio' })}>Consultá condiciones en la tienda.</a></div>
+    <div className="shipping-notice">Envío estándar gratis para el Combo exterior. <a href={links.shop} onClick={event => trackTiendanubeClick(event, null, { section: 'encabezado', buttonLocation: 'aviso_envio' })}>Consultá condiciones en la tienda.</a></div>
     <header className="header">
       <div className="wrap navline">
         <a href="#inicio" className="logo" aria-label="32 CarWash, inicio"><img src="/images/logo.webp" alt="32 CarWash" width="160" height="45" /></a>
         <nav className="nav" aria-label="Navegación principal">{sectionLinks.map(({ label, href }) => <a key={href} href={href}>{label}</a>)}</nav>
-        <a className="btn orange header-cta" href={links.shop} onClick={() => trackTiendanubeClick(null, { section: 'encabezado', buttonLocation: 'tienda_online' })}>
+        <a className="btn orange header-cta" href={links.shop} onClick={event => trackTiendanubeClick(event, null, { section: 'encabezado', buttonLocation: 'tienda_online' })}>
           <svg viewBox="0 0 24 24" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
             <path d="M3 9l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM9 9l1-6m5 6-1-6M5 12v9h14v-9M10 21v-6h4v6" />
           </svg>

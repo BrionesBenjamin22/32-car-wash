@@ -21,7 +21,7 @@ export const FeaturedCombo = memo(function FeaturedCombo({ product }: { product:
           <li>Paño de secado de microfibra Laffitte <span>60 × 40 cm</span></li>
         </ul>
         <div className="combo-price"><strong>{formatPrice(product.price, product.currency)}</strong><span>{product.currency}</span><span className="shipping-tag"><strong>Envío estándar gratis</strong></span></div>
-        <a className="btn orange" href={product.url || links.shop} onClick={() => trackTiendanubeClick(product, { section: 'combo', buttonLocation: 'ver_combo_completo' })}>Ver combo completo <span className="arrow" aria-hidden="true">↗</span></a>
+        <a className="btn orange" href={product.url || links.shop} onClick={event => trackTiendanubeClick(event, product, { section: 'combo', buttonLocation: 'ver_combo_completo' })}>Ver combo completo <span className="arrow" aria-hidden="true">↗</span></a>
         <p className="commercial-note">Confirmá precio, disponibilidad y condiciones de envío en la ficha de Tiendanube.</p>
       </div>
     </div>

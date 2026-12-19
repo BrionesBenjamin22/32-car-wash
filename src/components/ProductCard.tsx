@@ -21,7 +21,7 @@ export const ProductCard = memo(function ProductCard({ product }: { product: Cat
       <p className="eyebrow">{product.categories.join(' · ')}</p>
       <h3><a href={path} onClick={() => trackSelectItem(product, { section: 'catalogo', buttonLocation: 'nombre_producto' })}>{product.name}</a></h3>
       <div className="price-block"><strong>{product.hasPriceRange ? 'Desde ' : ''}{formatPrice(product.price, product.currency)}</strong><span>{product.currency}</span></div>
-      <a className="product-detail" href={purchaseUrl(product, 'catalogo')} target="_blank" rel="noreferrer" aria-label={`Comprar en Tiendanube: ${product.name} (nueva pestaña)`} onClick={() => trackTiendanubeClick(product, { section: 'catalogo', buttonLocation: 'comprar_producto' })}>Comprar <span className="arrow" aria-hidden="true">↗</span></a>
+      <a className="product-detail" href={purchaseUrl(product, 'catalogo')} target="_blank" rel="noreferrer" aria-label={`Comprar en Tiendanube: ${product.name} (nueva pestaña)`} onClick={event => trackTiendanubeClick(event, product, { section: 'catalogo', buttonLocation: 'comprar_producto' })}>Comprar <span className="arrow" aria-hidden="true">↗</span></a>
     </div>
   </article>
 })

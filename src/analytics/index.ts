@@ -1,6 +1,7 @@
 import { details } from '../catalog/details'
 import type { CatalogProduct } from '../catalog/types'
 import { enableAnalytics, readConsent } from '../privacy/consent'
+import type { MouseEvent as ReactMouseEvent } from 'react'
 
 type StoreContext = {
   section: string
@@ -27,6 +28,7 @@ declare global {
 }
 
 const sentProductViews = new Set<string>()
+const pendingTiendanubeLinks = new WeakSet<HTMLAnchorElement>()
 
 function productItem(product: CatalogProduct): AnalyticsItem {
   return {
@@ -46,12 +48,12 @@ function canMeasure() {
     && readConsent()?.analytics === true
 }
 
-function pushEvent(event: string, params: Record<string, unknown>) {
+function pushEvent(event: string, params: Record<string, unknown>, callback?: () => void) {
   if (!canMeasure()) return false
   enableAnalytics()
   if (!canMeasure()) return false
   window.dataLayer?.push({ ecommerce: null })
-  window.dataLayer?.push({ event, ...params })
+  window.dataLayer?.push({ event, ...params, ...(callback ? { eventCallback: callback, eventTimeout: 700 } : {}) })
   return true
 }
 
@@ -84,11 +86,43 @@ export function trackSelectItem(product: CatalogProduct, context: ProductContext
   })
 }
 
-export function trackTiendanubeClick(product: CatalogProduct | null, context: StoreContext) {
-  pushEvent('click_tiendanube', {
+export function trackTiendanubeClick(event: ReactMouseEvent<HTMLAnchorElement>, product: CatalogProduct | null, context: StoreContext) {
+  const link = event.currentTarget
+  const nativeNavigation = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+    && (!link.target || link.target === '_self') && !link.hasAttribute('download')
+  if (nativeNavigation && pendingTiendanubeLinks.has(link)) {
+    event.preventDefault()
+    return
+  }
+  if (!nativeNavigation || !canMeasure()) {
+    pushEvent('click_tiendanube', {
+      destination: 'tiendanube',
+      ...(product ? { ecommerce: { currency: 'ARS', value: product.price, items: [productItem(product)] } } : {}),
+      section: context.section,
+      button_location: context.buttonLocation,
+    })
+    return
+  }
+
+  event.preventDefault()
+  pendingTiendanubeLinks.add(link)
+  let navigated = false
+  const navigate = () => {
+    if (navigated) return
+    navigated = true
+    pendingTiendanubeLinks.delete(link)
+    window.clearTimeout(fallback)
+    window.setTimeout(() => window.location.assign(link.href), 0)
+  }
+  const fallback = window.setTimeout(navigate, 900)
+  const accepted = pushEvent('click_tiendanube', {
     destination: 'tiendanube',
     ...(product ? { ecommerce: { currency: 'ARS', value: product.price, items: [productItem(product)] } } : {}),
     section: context.section,
     button_location: context.buttonLocation,
-  })
+  }, navigate)
+  if (!accepted) {
+    navigate()
+    return
+  }
 }

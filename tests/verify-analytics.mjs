@@ -45,7 +45,7 @@ try {
       await page.addInitScript(() => {
         document.addEventListener('click', event => {
           const anchor = event.target instanceof Element ? event.target.closest('a[href*="mitiendanube.com"], a[href^="/productos/"]') : null
-          if (anchor) event.preventDefault()
+          if (anchor) { anchor.target = '_blank'; event.preventDefault() }
         }, true)
         document.addEventListener('securitypolicyviolation', event => {
           window.__analyticsCsp = [...(window.__analyticsCsp || []), `${event.violatedDirective}: ${event.blockedURI}`]

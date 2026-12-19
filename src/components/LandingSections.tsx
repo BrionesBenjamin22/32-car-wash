@@ -16,7 +16,7 @@ export const HeroSection = memo(function HeroSection({ product }: { product: Cat
         <div className="hero-price"><strong>{formatPrice(product.price, product.currency)}</strong><span>{product.currency}</span></div>
         <div className="hero-shipping"><strong>Envío estándar gratis</strong></div>
       </div>
-      <div className="hero-actions"><a className="btn orange" href={product.url || links.shop} onClick={() => trackTiendanubeClick(product, { section: 'portada', buttonLocation: 'comprar_combo' })}>Comprar combo exterior <span className="arrow" aria-hidden="true">↗</span></a><a className="text-link" href="#productos">Explorar productos <span className="arrow" aria-hidden="true">↗</span></a></div>
+      <div className="hero-actions"><a className="btn orange" href={product.url || links.shop} onClick={event => trackTiendanubeClick(event, product, { section: 'portada', buttonLocation: 'comprar_combo' })}>Comprar combo exterior <span className="arrow" aria-hidden="true">↗</span></a><a className="text-link" href="#productos">Explorar productos <span className="arrow" aria-hidden="true">↗</span></a></div>
       <p className="hero-footnote"><span aria-hidden="true">01 —</span> Confirmá precio y disponibilidad en Tiendanube.</p>
     </div>
     <div className="hero-visual">
@@ -69,7 +69,7 @@ export const FAQSection = memo(function FAQSection({ combo }: { combo: CatalogPr
       <details><summary>¿Cómo elijo el producto que necesito?</summary><p>Revisá la descripción y el uso indicado en la ficha de cada producto en la tienda. Si necesitás orientación, consultá por los canales oficiales de 32 CarWash.</p></details>
       <details><summary>¿Cómo se aplican los productos?</summary><p>Seguí las instrucciones del envase y las indicaciones específicas que figuran en la ficha de cada producto.</p></details>
       <details><summary>¿Qué cuidados debo tener al usarlos?</summary><p>Leé y seguí las precauciones del envase del producto antes de cada uso.</p></details>
-      <details><summary>¿Hay combos disponibles?</summary><p>Sí. El Combo exterior tiene un precio de referencia de {formatPrice(combo.price, combo.currency)} ARS, revisado el {catalogSnapshotCheckedLabel}. Incluye shampoo, gel revividor, aplicador, manopla y paño de microfibra. Confirmá precio y condiciones vigentes.<a href={combo.url || links.shop} onClick={() => trackTiendanubeClick(combo, { section: 'faq', buttonLocation: 'ver_combo' })}>Ver combo en Tiendanube</a></p></details>
+      <details><summary>¿Hay combos disponibles?</summary><p>Sí. El Combo exterior tiene un precio de referencia de {formatPrice(combo.price, combo.currency)} ARS, revisado el {catalogSnapshotCheckedLabel}. Incluye shampoo, gel revividor, aplicador, manopla y paño de microfibra. Confirmá precio y condiciones vigentes.<a href={combo.url || links.shop} onClick={event => trackTiendanubeClick(event, combo, { section: 'faq', buttonLocation: 'ver_combo' })}>Ver combo en Tiendanube</a></p></details>
       <details><summary>¿Dónde consulto los precios y las variantes?</summary><p>Los precios del catálogo son una referencia revisada el {catalogSnapshotCheckedLabel} y pueden cambiar. Confirmá el precio, las variantes y la disponibilidad en la ficha de la tienda online.</p></details>
       <details><summary>¿Realizan envíos?</summary><p>Realizan envíos a todo el país. El Combo exterior incluye envío estándar gratis. Consultá en la tienda online las condiciones, costos y plazos para tu localidad.</p></details>
       <details><summary>¿Qué necesito para lavar el auto en casa?</summary><p>Usá shampoo para autos y una manopla de lavado. Después del enjuague, secá la carrocería con un paño de microfibra limpio.</p></details>
@@ -81,5 +81,5 @@ export const FAQSection = memo(function FAQSection({ combo }: { combo: CatalogPr
 })
 
 export const CommercialCTA = memo(function CommercialCTA() {
-  return <section className="closing" aria-labelledby="closing-title"><div className="wrap closing-inner"><div><p className="eyebrow">Tu vehículo. Tu rutina. Tus detalles.</p><h2 id="closing-title">El próximo detalle<br />empieza acá.</h2></div><a className="btn orange" href={links.shop} onClick={() => trackTiendanubeClick(null, { section: 'cierre', buttonLocation: 'ir_a_tienda' })}>Ir a la tienda online <span className="arrow" aria-hidden="true">↗</span></a></div></section>
+  return <section className="closing" aria-labelledby="closing-title"><div className="wrap closing-inner"><div><p className="eyebrow">Tu vehículo. Tu rutina. Tus detalles.</p><h2 id="closing-title">El próximo detalle<br />empieza acá.</h2></div><a className="btn orange" href={links.shop} onClick={event => trackTiendanubeClick(event, null, { section: 'cierre', buttonLocation: 'ir_a_tienda' })}>Ir a la tienda online <span className="arrow" aria-hidden="true">↗</span></a></div></section>
 })
