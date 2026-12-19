@@ -39,3 +39,5 @@ Las seis fichas prerenderizadas incluyen `Product.offers` con `@type: Offer`, el
 Este marcado describe el snapshot público, no una conexión de backend ni un precio en tiempo real. Si cambia el catálogo, actualizar primero `src/catalog/snapshot.ts` con datos verificados y volver a ejecutar la validación. La actualización del precio se mantiene manual.
 
 En producción, el sitemap incluye la portada, `/privacidad` y las seis fichas canónicas. La portada declara Organization, WebSite e ItemList; privacidad no declara schema de producto. Cada ficha declara Product con Offer y BreadcrumbList. El Offer publica el precio ARS vigente en el snapshot visible y el enlace real al producto de Tiendanube, sin afirmar disponibilidad. La CSP incorpora los hashes de los bloques JSON-LD generados. Preview conserva noindex tanto en HTML como en cabeceras y omite sitemap y JSON-LD.
+
+El cat?logo est?tico distingue el ID interno de la variante comercial de Tiendanube (`tiendanubeVariantId`, cadena). La variante alimenta los eventos GA4 sin modificar rutas ni contratos de compra.

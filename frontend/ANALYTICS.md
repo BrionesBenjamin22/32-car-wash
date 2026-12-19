@@ -14,6 +14,8 @@ Rechazar o revocar evita eventos posteriores. El sitio no guarda interacciones p
 | `select_item` | Abrir el nombre o imagen de un producto en el catálogo | `ecommerce.item_list_name`, `ecommerce.item_list_id`, `ecommerce.items[]`, `section`, `button_location` |
 | `click_tiendanube` | Activar un enlace que lleva a la tienda, con producto cuando está disponible | `destination`, `section`, `button_location` y, cuando corresponde, `ecommerce.currency`, `ecommerce.value`, `ecommerce.items[]` |
 
+El campo tipado `tiendanubeVariantId` de cada producto del snapshot es la variante comercial de Tiendanube y se transmite como cadena en `item_id` y `product_id` de clic. El ID interno mantiene las rutas y los UTM.
+
 Cada elemento disponible contiene `item_id`, `item_name`, `item_category`, `price` y `currency: ARS`. `section` identifica la sección de la página y `button_location` el control; ninguno contiene texto escrito por visitantes. Los enlaces conservan su URL y sus parámetros UTM. La instrumentación no impide la navegación y no duplica vistas de producto en una misma carga de página.
 
 ## Configuración de GTM y GA4

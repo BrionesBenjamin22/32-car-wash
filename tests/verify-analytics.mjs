@@ -84,7 +84,7 @@ try {
     assert.equal(state.scripts, 1, 'se inserta un único script GTM')
     assert.deepEqual(state.events[0], {
       event: 'view_item',
-      ecommerce: { currency: 'ARS', value: 8990, items: [{ item_id: 'shampoo-para-autos-32-car-wash-500-ml-1i2wa', item_name: 'Shampoo para Autos 500 ml', item_category: 'Lavado', price: 8990, currency: 'ARS' }] },
+      ecommerce: { currency: 'ARS', value: 8990, items: [{ item_id: '1655075913', item_name: 'Shampoo para Autos 500 ml', item_category: 'Lavado', price: 8990, currency: 'ARS' }] },
       section: 'ficha', button_location: 'ficha_producto',
     })
 
@@ -93,9 +93,10 @@ try {
     await purchase.click()
     state = await detail.evaluate(() => window.dataLayer.filter(item => item?.event && item.event !== 'gtm.js'))
     const purchaseEvent = state.find(item => item.event === 'click_tiendanube')
-    assert.equal(purchaseEvent.ecommerce.items[0].item_id, 'shampoo-para-autos-32-car-wash-500-ml-1i2wa')
+    assert.equal(purchaseEvent.product_id, '1655075913')
+    assert.equal(purchaseEvent.ecommerce.items[0].item_id, '1655075913')
     assert.equal(purchaseEvent.ecommerce.items[0].item_name, 'Shampoo para Autos 500 ml')
-    assert.deepEqual(purchaseEvent.ecommerce.items[0], { item_id: 'shampoo-para-autos-32-car-wash-500-ml-1i2wa', item_name: 'Shampoo para Autos 500 ml', item_category: 'Lavado', price: 8990, currency: 'ARS' })
+    assert.deepEqual(purchaseEvent.ecommerce.items[0], { item_id: '1655075913', item_name: 'Shampoo para Autos 500 ml', item_category: 'Lavado', price: 8990, currency: 'ARS' })
     assert.equal(purchaseEvent.ecommerce.currency, 'ARS')
     assert.equal(purchaseEvent.ecommerce.value, 8990)
     assert.equal(purchaseEvent.section, 'ficha')
@@ -130,15 +131,15 @@ try {
     let events = await landing.evaluate(() => window.dataLayer.filter(item => item?.event && item.event !== 'gtm.js'))
     assert.equal(events.length, 1, 'el CTA principal de portada emite una interacción')
     assert.deepEqual(events[0], {
-      event: 'click_tiendanube', destination: 'tiendanube',
-      ecommerce: { currency: 'ARS', value: 39990, items: [{ item_id: 'combo-completo-32-car-wash-con-envio-gratis-1bglk', item_name: 'Combo exterior', item_category: 'Combos', price: 39990, currency: 'ARS' }] },
+      event: 'click_tiendanube', destination: 'tiendanube', product_id: '1655075917',
+      ecommerce: { currency: 'ARS', value: 39990, items: [{ item_id: '1655075917', item_name: 'Combo exterior', item_category: 'Combos', price: 39990, currency: 'ARS' }] },
       section: 'portada', button_location: 'comprar_combo',
     })
     await landing.locator('.product-image').first().click()
     events = await landing.evaluate(() => window.dataLayer.filter(item => item?.event && item.event !== 'gtm.js'))
     assert.equal(events.filter(item => item.event === 'select_item').length, 1)
     assert.deepEqual(events.find(item => item.event === 'select_item').ecommerce.items[0], {
-      item_id: 'combo-completo-32-car-wash-con-envio-gratis-1bglk', item_name: 'Combo exterior', item_category: 'Combos', price: 39990, currency: 'ARS',
+      item_id: '1655075917', item_name: 'Combo exterior', item_category: 'Combos', price: 39990, currency: 'ARS',
     })
 
     const storeLinks = [
@@ -175,6 +176,43 @@ try {
     assert.deepEqual(errors, [], 'sin errores de consola o página')
     await landing.screenshot({ path: 'output/playwright/analytics-production-mobile.png' })
     await landing.close()
+
+    const variants = [
+      ['combo-limpieza-exterior', 'combo-completo-32-car-wash-con-envio-gratis-1bglk', '1655075917', 39990],
+      ['shampoo-para-autos', 'shampoo-para-autos-32-car-wash-500-ml-1i2wa', '1655075913', 8990],
+      ['aplicador-de-gel', 'pad-aplicador-para-gel-revividor-1jwey', '1654185783', 2390],
+      ['manopla-de-lavado', 'manopla-de-lavado-laffitte-chenille-ycl48', '1654185729', 6390],
+      ['microfibra-para-autos', 'pano-de-secado-laffitte-60-40-cm-j18ry', '1654185690', 5590],
+      ['gel-revividor-de-neumaticos', 'gel-revividor-de-neumaticos-1xoz3', '1643804710', 14990],
+    ]
+    assert.equal(new Set(variants.map(([, , id]) => id)).size, 6)
+    for (const [slug, storeSlug, id, price] of variants) {
+      assert.match(id, /^\d+$/)
+      const page = await createPage()
+      await page.goto(base, { waitUntil: 'networkidle' })
+      await page.getByRole('button', { name: 'Aceptar todas', exact: true }).click()
+      const card = page.locator(`.product-image[href="/productos/${slug}"]`)
+      await card.focus()
+      await card.press('Enter')
+      const selected = await page.evaluate(() => window.dataLayer.filter(item => item?.event === 'select_item'))
+      assert.equal(selected.length, 1)
+      assert.equal(selected[0].ecommerce.items[0].item_id, id)
+      assert.equal(selected[0].ecommerce.items[0].price, price)
+      await page.goto(`${base}/productos/${slug}`, { waitUntil: 'networkidle' })
+      await page.waitForFunction(() => window.dataLayer?.some(item => item?.event === 'view_item'))
+      const purchase = page.locator('.product-page .btn')
+      assert.equal(new URL(await purchase.getAttribute('href')).pathname, `/productos/${storeSlug}/`)
+      await purchase.click()
+      const commerce = await page.evaluate(() => window.dataLayer.filter(item => ['view_item', 'click_tiendanube'].includes(item?.event)))
+      assert.deepEqual(commerce.map(item => item.event), ['view_item', 'click_tiendanube'])
+      for (const item of commerce) {
+        assert.equal(item.ecommerce.items[0].item_id, id)
+        assert.equal(item.ecommerce.items[0].price, price)
+        assert.equal(item.ecommerce.currency, 'ARS')
+      }
+      assert.equal(commerce[1].product_id, id)
+      await page.close()
+    }
 
     for (const mode of ['callback', 'fallback', 'rejected']) {
       const page = await createPage(undefined, false)

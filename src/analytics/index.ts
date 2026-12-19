@@ -34,7 +34,7 @@ const navigationTimeout = 6000
 
 function productItem(product: CatalogProduct): AnalyticsItem {
   return {
-    item_id: product.id,
+    item_id: product.tiendanubeVariantId,
     item_name: product.name,
     item_category: product.categories.join(', '),
     price: product.price,
@@ -99,7 +99,7 @@ export function trackTiendanubeClick(event: ReactMouseEvent<HTMLAnchorElement>, 
   if (!nativeNavigation || !canMeasure()) {
     pushEvent('click_tiendanube', {
       destination: 'tiendanube',
-      ...(product ? { ecommerce: { currency: 'ARS', value: product.price, items: [productItem(product)] } } : {}),
+      ...(product ? { product_id: product.tiendanubeVariantId, ecommerce: { currency: 'ARS', value: product.price, items: [productItem(product)] } } : {}),
       section: context.section,
       button_location: context.buttonLocation,
     })
@@ -127,7 +127,7 @@ export function trackTiendanubeClick(event: ReactMouseEvent<HTMLAnchorElement>, 
   }
   const accepted = pushEvent('click_tiendanube', {
     destination: 'tiendanube',
-    ...(product ? { ecommerce: { currency: 'ARS', value: product.price, items: [productItem(product)] } } : {}),
+    ...(product ? { product_id: product.tiendanubeVariantId, ecommerce: { currency: 'ARS', value: product.price, items: [productItem(product)] } } : {}),
     section: context.section,
     button_location: context.buttonLocation,
   }, waitForBatch)

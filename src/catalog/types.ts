@@ -8,6 +8,8 @@ export type CatalogVariant = {
 
 export type CatalogProduct = {
   id: string
+  /** Tiendanube variant identifier used as GA4 item_id; kept separate from the local slug. */
+  tiendanubeVariantId: string
   name: string
   description: string
   image: string | null
