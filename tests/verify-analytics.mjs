@@ -31,7 +31,7 @@ try {
     const csp = []
     const googleRequests = []
 
-    async function createPage(viewport = { width: 1440, height: 1000 }) {
+    async function createPage(viewport = { width: 1440, height: 1000 }, inspectOnly = true) {
       const page = await browser.newPage({ viewport })
       await mapProductionOrigin(page, url)
       await page.route('https://www.googletagmanager.com/**', async route => {
@@ -42,15 +42,15 @@ try {
           body: 'window.__testGtmLoads = (window.__testGtmLoads || 0) + 1',
         })
       })
-      await page.addInitScript(() => {
-        document.addEventListener('click', event => {
+      await page.addInitScript(inspectOnly => {
+        if (inspectOnly) document.addEventListener('click', event => {
           const anchor = event.target instanceof Element ? event.target.closest('a[href*="mitiendanube.com"], a[href^="/productos/"]') : null
           if (anchor) { anchor.target = '_blank'; event.preventDefault() }
         }, true)
         document.addEventListener('securitypolicyviolation', event => {
           window.__analyticsCsp = [...(window.__analyticsCsp || []), `${event.violatedDirective}: ${event.blockedURI}`]
         })
-      })
+      }, inspectOnly)
       page.on('pageerror', error => errors.push(error.message))
       page.on('console', message => { if (message.type() === 'error') errors.push(message.text()) })
       return page
@@ -175,6 +175,52 @@ try {
     assert.deepEqual(errors, [], 'sin errores de consola o página')
     await landing.screenshot({ path: 'output/playwright/analytics-production-mobile.png' })
     await landing.close()
+
+    for (const mode of ['callback', 'fallback', 'rejected']) {
+      const page = await createPage(undefined, false)
+      const outgoing = []
+      await page.route('https://*.mitiendanube.com/**', async route => {
+        outgoing.push({ url: route.request().url(), time: Date.now() })
+        await route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Navigation captured</title>' })
+      })
+      await page.goto(base, { waitUntil: 'networkidle' })
+      await page.getByRole('button', { name: mode === 'rejected' ? 'Rechazar opcionales' : 'Aceptar todas', exact: true }).click()
+      const link = page.locator('.hero-actions .btn')
+      if (mode !== 'rejected') {
+        await page.evaluate(mode => {
+          document.addEventListener('click', event => {
+            const anchor = event.target instanceof Element ? event.target.closest('.hero-actions .btn') : null
+            if (!anchor) return
+            const decorated = new URL(anchor.href)
+            decorated.searchParams.set('_gl', 'test-decoration')
+            anchor.href = decorated.href
+            const events = window.dataLayer.filter(item => item?.event === 'click_tiendanube')
+            if (mode === 'callback') {
+              events[0].eventCallback()
+              events[0].eventCallback()
+            }
+          })
+        }, mode)
+      }
+      const started = Date.now()
+      await link.focus()
+      await link.press('Enter')
+      if (mode !== 'rejected') {
+        await link.click()
+        assert.equal(await page.evaluate(() => window.dataLayer.filter(item => item?.event === 'click_tiendanube').length), 1)
+        assert.equal(await page.evaluate(() => window.dataLayer.find(item => item?.event === 'click_tiendanube').eventTimeout), 5500)
+      }
+      await page.waitForURL(value => value.hostname.endsWith('mitiendanube.com'), { timeout: 8000 })
+      assert.equal(outgoing.length, 1)
+      const elapsed = outgoing[0].time - started
+      if (mode === 'rejected') assert.ok(elapsed < 1000, 'rechazo: navegación inmediata')
+      else {
+        assert.ok(elapsed >= (mode === 'callback' ? 5500 : 6000) && elapsed < 7000, `${mode}: espera acotada (${elapsed} ms)`)
+        assert.equal(new URL(outgoing[0].url).searchParams.get('_gl'), 'test-decoration')
+      }
+      await page.close()
+    }
+    assert.deepEqual(errors, [], 'sin errores de consola en navegación diferida')
 
     report.push({ consentGate: true, reject: true, viewItem: true, selectItem: true, storeClicks: true, revocation: true, csp: true, console: true })
     console.log('PASS: consentimiento, eventos ecommerce, navegación y revocación (hostname de producción simulado localmente)')

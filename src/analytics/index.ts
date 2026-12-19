@@ -29,6 +29,8 @@ declare global {
 
 const sentProductViews = new Set<string>()
 const pendingTiendanubeLinks = new WeakSet<HTMLAnchorElement>()
+const analyticsBatchWait = 5500
+const navigationTimeout = 6000
 
 function productItem(product: CatalogProduct): AnalyticsItem {
   return {
@@ -53,7 +55,7 @@ function pushEvent(event: string, params: Record<string, unknown>, callback?: ()
   enableAnalytics()
   if (!canMeasure()) return false
   window.dataLayer?.push({ ecommerce: null })
-  window.dataLayer?.push({ event, ...params, ...(callback ? { eventCallback: callback, eventTimeout: 700 } : {}) })
+  window.dataLayer?.push({ event, ...params, ...(callback ? { eventCallback: callback, eventTimeout: analyticsBatchWait } : {}) })
   return true
 }
 
@@ -106,21 +108,29 @@ export function trackTiendanubeClick(event: ReactMouseEvent<HTMLAnchorElement>, 
 
   event.preventDefault()
   pendingTiendanubeLinks.add(link)
+  const clickedAt = performance.now()
   let navigated = false
+  let batchTimer: number | undefined
   const navigate = () => {
     if (navigated) return
     navigated = true
     pendingTiendanubeLinks.delete(link)
     window.clearTimeout(fallback)
+    window.clearTimeout(batchTimer)
     window.setTimeout(() => window.location.assign(link.href), 0)
   }
-  const fallback = window.setTimeout(navigate, 900)
+  const fallback = window.setTimeout(navigate, navigationTimeout)
+  const waitForBatch = () => {
+    if (navigated || batchTimer !== undefined) return
+    // GTM completes its tag before GA4 flushes its outgoing event batch.
+    batchTimer = window.setTimeout(navigate, Math.max(0, analyticsBatchWait - (performance.now() - clickedAt)))
+  }
   const accepted = pushEvent('click_tiendanube', {
     destination: 'tiendanube',
     ...(product ? { ecommerce: { currency: 'ARS', value: product.price, items: [productItem(product)] } } : {}),
     section: context.section,
     button_location: context.buttonLocation,
-  }, navigate)
+  }, waitForBatch)
   if (!accepted) {
     navigate()
     return
