@@ -8,6 +8,15 @@ const browser = await chromium.launch({
   ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}),
 })
 
+const brands = {
+  '/productos/combo-limpieza-exterior': '32 Car Wash',
+  '/productos/shampoo-para-autos': '32 Car Wash',
+  '/productos/aplicador-de-gel': 'Laffitte',
+  '/productos/manopla-de-lavado': 'Laffitte',
+  '/productos/microfibra-para-autos': 'Laffitte',
+  '/productos/gel-revividor-de-neumaticos': '32 Car Wash',
+}
+
 try {
   const page = await browser.newPage()
   const errors = []
@@ -35,9 +44,17 @@ try {
     const blocks = await page.locator('script[type="application/ld+json"]').allTextContents()
     assert.equal(blocks.length, 1, `${path} incluye datos estructurados`)
     const data = JSON.parse(blocks[0])
-    assert.equal(data.length, 2, `${path} incluye Product y BreadcrumbList`)
+    assert.deepEqual(data.map(item => item['@type']).sort(), ['BreadcrumbList', 'Product'])
+    const initialHtml = await response.text()
+    const initialBlock = initialHtml.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)
+    assert.ok(initialBlock, 'JSON-LD en HTML inicial')
+    assert.deepEqual(JSON.parse(initialBlock[1]), data)
     const product = data.find(item => item['@type'] === 'Product')
     assert.ok(product, `${path} incluye Product`)
+    assert.deepEqual(product.brand, { '@type': 'Brand', name: brands[path] })
+    assert.equal(product.url, `https://32carwash.com${path}`)
+    assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), product.url)
+    for (const key of ['gtin', 'gtin8', 'gtin12', 'gtin13', 'gtin14', 'mpn']) assert.equal(product[key], undefined)
     assert.equal(product.name, heading)
     assert.equal(product.offers?.['@type'], 'Offer')
     assert.equal(product.offers.priceCurrency, 'ARS')

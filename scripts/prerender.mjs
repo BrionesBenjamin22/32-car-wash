@@ -40,6 +40,7 @@ try {
     const data = detail && !isPrivacy ? [
       schema('Product', {
         name: detail.title,
+        brand: { '@type': 'Brand', name: detail.product.brand },
         description: detail.product.description,
         url,
         image,
