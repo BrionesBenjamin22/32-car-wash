@@ -20,6 +20,10 @@ const brands = {
 try {
   const page = await browser.newPage()
   const errors = []
+  const storefrontRequests = []
+  page.on('request', request => {
+    if (new URL(request.url()).hostname === 'tiendadefelipekaisser.mitiendanube.com') storefrontRequests.push(request.url())
+  })
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => {
     if (message.type() === 'error') errors.push(message.text())
@@ -37,6 +41,7 @@ try {
   assert.equal(new Set(productPaths).size, 6, 'las seis fichas deben tener rutas distintas')
 
   for (const path of productPaths) {
+    const requestsBeforePage = storefrontRequests.length
     const response = await page.goto(new URL(path, url).href, { waitUntil: 'networkidle' })
     assert.equal(response.status(), 200, `${path} responde correctamente`)
     const heading = await page.locator('h1').innerText()
@@ -75,7 +80,8 @@ try {
     assert.equal(offerUrl.protocol, 'https:')
     assert.equal(offerUrl.hostname, 'tiendadefelipekaisser.mitiendanube.com')
     assert.match(offerUrl.pathname, /^\/productos\//)
-    assert.equal(product.offers.availability, undefined, 'no se declara disponibilidad no sincronizada')
+    assert.equal(product.offers.availability, undefined, 'no se declara disponibilidad sin vigencia garantizada')
+    assert.equal(storefrontRequests.length, requestsBeforePage, 'la ficha no consulta Tiendanube durante la navegación')
     assert.equal(product.aggregateRating, undefined, 'no se inventan calificaciones')
     assert.equal(product.review, undefined, 'no se inventan reseñas')
 
@@ -138,6 +144,7 @@ try {
       page.waitForURL(target => target.hostname === offerUrl.hostname && target.pathname === offerUrl.pathname),
       button.click(),
     ])
+    assert.equal(storefrontRequests.length, requestsBeforePage + 1, 'solo el clic principal navega a Tiendanube')
     assert.equal(new URL(page.url()).pathname, offerUrl.pathname, `${path} lleva a su producto real en Tiendanube`)
   }
 
