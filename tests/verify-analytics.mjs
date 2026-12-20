@@ -188,30 +188,112 @@ try {
     assert.equal(new Set(variants.map(([, , id]) => id)).size, 6)
     for (const [slug, storeSlug, id, price] of variants) {
       assert.match(id, /^\d+$/)
-      const page = await createPage()
-      await page.goto(base, { waitUntil: 'networkidle' })
-      await page.getByRole('button', { name: 'Aceptar todas', exact: true }).click()
-      const card = page.locator(`.product-image[href="/productos/${slug}"]`)
-      await card.focus()
-      await card.press('Enter')
-      const selected = await page.evaluate(() => window.dataLayer.filter(item => item?.event === 'select_item'))
-      assert.equal(selected.length, 1)
-      assert.equal(selected[0].ecommerce.items[0].item_id, id)
-      assert.equal(selected[0].ecommerce.items[0].price, price)
-      await page.goto(`${base}/productos/${slug}`, { waitUntil: 'networkidle' })
-      await page.waitForFunction(() => window.dataLayer?.some(item => item?.event === 'view_item'))
-      const purchase = page.locator('.product-page .btn')
-      assert.equal(new URL(await purchase.getAttribute('href')).pathname, `/productos/${storeSlug}/`)
-      await purchase.click()
-      const commerce = await page.evaluate(() => window.dataLayer.filter(item => ['view_item', 'click_tiendanube'].includes(item?.event)))
-      assert.deepEqual(commerce.map(item => item.event), ['view_item', 'click_tiendanube'])
-      for (const item of commerce) {
-        assert.equal(item.ecommerce.items[0].item_id, id)
-        assert.equal(item.ecommerce.items[0].price, price)
-        assert.equal(item.ecommerce.currency, 'ARS')
+      const activations = [
+        ['image', 'imagen_producto'],
+        ['name', 'nombre_producto'],
+        ['enter', 'imagen_producto'],
+      ]
+      for (const [activation, buttonLocation] of activations) {
+        const page = await createPage(undefined, false)
+        await page.goto(base, { waitUntil: 'networkidle' })
+        await page.getByRole('button', { name: 'Aceptar todas', exact: true }).click()
+        const card = page.locator(`.product-image[href="/productos/${slug}"]`)
+        const link = activation === 'name' ? page.locator(`.product-card h3 a[href="/productos/${slug}"]`) : card
+        await page.evaluate(activation => document.addEventListener('click', event => {
+          const anchor = event.target instanceof Element ? event.target.closest('.product-image, .product-body h3 a') : null
+          if (!anchor) return
+          const selected = window.dataLayer.filter(item => item?.event === 'select_item')
+          sessionStorage.setItem('__select_item', JSON.stringify(selected))
+          if (activation !== 'name') {
+            selected.at(-1)?.eventCallback?.()
+            selected.at(-1)?.eventCallback?.()
+          }
+        }), activation)
+        const started = Date.now()
+        if (activation === 'enter') { await link.focus(); await link.press('Enter') }
+        else await link.click()
+        await page.waitForURL(`${base}/productos/${slug}`, { timeout: 8000 })
+        const elapsed = Date.now() - started
+        const selected = await page.evaluate(() => JSON.parse(sessionStorage.getItem('__select_item') || '[]'))
+        assert.equal(selected.length, 1, `${slug}/${activation}: un select_item`)
+        assert.equal(selected[0].button_location, buttonLocation)
+        assert.equal(selected[0].ecommerce.items[0].item_id, id)
+        assert.equal(selected[0].ecommerce.items[0].price, price)
+        await page.waitForFunction(() => window.dataLayer?.some(item => item?.event === 'view_item'))
+        const view = await page.evaluate(() => window.dataLayer.find(item => item?.event === 'view_item'))
+        assert.equal(view.ecommerce.items[0].item_id, id, `${slug}/${activation}: ID de ficha coincidente`)
+        const purchase = page.locator('.product-page .btn')
+        assert.equal(new URL(await purchase.getAttribute('href')).pathname, `/productos/${storeSlug}/`)
+        const commerce = await page.evaluate(() => window.dataLayer.filter(item => item?.event === 'view_item'))
+        assert.equal(commerce.length, 1)
+        assert.equal(commerce[0].ecommerce.items[0].price, price)
+        assert.equal(selected[0].eventTimeout, 5500)
+        if (activation === 'name') assert.ok(elapsed >= 6000 && elapsed < 7000, `${slug}: fallback select_item acotado (${elapsed} ms)`)
+        else assert.ok(elapsed >= 5500 && elapsed < 6500, `${slug}/${activation}: callback idempotente y espera mínima (${elapsed} ms)`)
+        if (activation === 'image') {
+          const outgoing = []
+          await page.route('https://*.mitiendanube.com/**', async route => {
+            outgoing.push(route.request().url())
+            await route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Purchase destination simulated</title>' })
+          })
+          await page.locator('.product-page .btn').evaluate(anchor => { anchor.target = '_blank' })
+          const purchasePopup = page.waitForEvent('popup')
+          await page.locator('.product-page .btn').click()
+          const purchaseEvent = await page.evaluate(() => window.dataLayer.find(item => item?.event === 'click_tiendanube'))
+          assert.equal(purchaseEvent.product_id, id)
+          assert.equal(purchaseEvent.ecommerce.items[0].item_id, id)
+          assert.equal(purchaseEvent.ecommerce.currency, 'ARS')
+          assert.equal(purchaseEvent.ecommerce.value, price)
+          await (await purchasePopup).close()
+        }
+        await page.close()
       }
-      assert.equal(commerce[1].product_id, id)
-      await page.close()
+    }
+
+    const rejectedSelect = await createPage(undefined, false)
+    await rejectedSelect.goto(base, { waitUntil: 'networkidle' })
+    await rejectedSelect.getByRole('button', { name: 'Rechazar opcionales', exact: true }).click()
+    await rejectedSelect.evaluate(() => document.addEventListener('click', event => {
+      const anchor = event.target instanceof Element ? event.target.closest('.product-image') : null
+      if (anchor) sessionStorage.setItem('__rejected_select_count', String(window.dataLayer?.filter(item => item?.event === 'select_item').length ?? 0))
+    }))
+    const rejectedStarted = Date.now()
+    await rejectedSelect.locator('.product-image').first().click()
+    await rejectedSelect.waitForURL(/\/productos\//)
+    assert.ok(Date.now() - rejectedStarted < 1000, 'select_item: rechazo navega inmediatamente')
+    assert.equal(await rejectedSelect.evaluate(() => sessionStorage.getItem('__rejected_select_count')), '0', 'select_item: rechazo no emite evento')
+    await rejectedSelect.close()
+
+    const duplicateSelect = await createPage(undefined, false)
+    await duplicateSelect.goto(base, { waitUntil: 'networkidle' })
+    await duplicateSelect.getByRole('button', { name: 'Aceptar todas', exact: true }).click()
+    await duplicateSelect.locator('.product-image').nth(0).click()
+    await duplicateSelect.locator('.product-card h3 a').nth(1).click()
+    const duplicateEvents = await duplicateSelect.evaluate(() => window.dataLayer.filter(item => item?.event === 'select_item'))
+    assert.equal(duplicateEvents.length, 1, 'selección pendiente bloquea otro producto hasta navegar')
+    await duplicateSelect.close()
+
+    for (const activation of ['modified', 'middle']) {
+      const nativeSelect = await createPage(undefined, false)
+      await nativeSelect.goto(base, { waitUntil: 'networkidle' })
+      await nativeSelect.getByRole('button', { name: 'Aceptar todas', exact: true }).click()
+      const card = nativeSelect.locator('.product-image').first()
+      if (activation === 'modified') {
+        await card.click({ modifiers: ['Control'] })
+        const selected = await nativeSelect.evaluate(() => window.dataLayer.filter(item => item?.event === 'select_item'))
+        assert.equal(selected.length, 1, 'clic modificado: select_item inmediato y único')
+        assert.equal(typeof selected[0].eventCallback, 'undefined', 'clic modificado: conserva navegación nativa')
+      } else {
+        const nativeResult = await card.evaluate(anchor => {
+          const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 1, view: window })
+          return anchor.dispatchEvent(event) && !event.defaultPrevented
+        })
+        assert.equal(nativeResult, true, 'clic central no cancela el comportamiento nativo')
+        const selected = await nativeSelect.evaluate(() => window.dataLayer.filter(item => item?.event === 'select_item'))
+        assert.equal(selected.length, 1, 'clic central registra como máximo una selección')
+        assert.equal(typeof selected[0].eventCallback, 'undefined', 'clic central no difiere la navegación')
+      }
+      await nativeSelect.close()
     }
 
     for (const mode of ['callback', 'fallback', 'rejected']) {

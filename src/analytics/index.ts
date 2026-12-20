@@ -29,8 +29,42 @@ declare global {
 
 const sentProductViews = new Set<string>()
 const pendingTiendanubeLinks = new WeakSet<HTMLAnchorElement>()
+let pendingProductSelection = false
 const analyticsBatchWait = 5500
 const navigationTimeout = 6000
+
+function deferSameTabNavigation(event: ReactMouseEvent<HTMLAnchorElement>, send: (callback: () => void) => boolean, isSelection = false) {
+  const link = event.currentTarget
+  const nativeNavigation = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
+    && (!link.target || link.target === '_self') && !link.hasAttribute('download')
+  if (!nativeNavigation || !canMeasure()) return false
+  if (pendingTiendanubeLinks.has(link) || (isSelection && pendingProductSelection)) {
+    event.preventDefault()
+    return true
+  }
+  event.preventDefault()
+  const clickedAt = performance.now()
+  let navigated = false
+  let batchTimer: number | undefined
+  const navigate = () => {
+    if (navigated) return
+    navigated = true
+    pendingTiendanubeLinks.delete(link)
+    if (isSelection) pendingProductSelection = false
+    window.clearTimeout(fallback)
+    window.clearTimeout(batchTimer)
+    window.setTimeout(() => window.location.assign(link.href), 0)
+  }
+  const fallback = window.setTimeout(navigate, navigationTimeout)
+  const waitForBatch = () => {
+    if (navigated || batchTimer !== undefined) return
+    batchTimer = window.setTimeout(navigate, Math.max(0, analyticsBatchWait - (performance.now() - clickedAt)))
+  }
+  pendingTiendanubeLinks.add(link)
+  if (isSelection) pendingProductSelection = true
+  if (!send(waitForBatch)) navigate()
+  return true
+}
 
 function productItem(product: CatalogProduct): AnalyticsItem {
   return {
@@ -74,8 +108,8 @@ export function trackCurrentProductView() {
   if (detail) trackViewItem(detail.product)
 }
 
-export function trackSelectItem(product: CatalogProduct, context: ProductContext) {
-  pushEvent('select_item', {
+export function trackSelectItem(event: ReactMouseEvent<HTMLAnchorElement>, product: CatalogProduct, context: ProductContext) {
+  const send = (callback?: () => void) => pushEvent('select_item', {
     item_list_name: context.itemListName ?? 'Catálogo',
     item_list_id: context.itemListId ?? 'catalogo',
     ecommerce: {
@@ -85,54 +119,28 @@ export function trackSelectItem(product: CatalogProduct, context: ProductContext
     },
     section: context.section,
     button_location: context.buttonLocation,
-  })
+  }, callback)
+  if (!deferSameTabNavigation(event, callback => send(callback), true)) send()
 }
 
 export function trackTiendanubeClick(event: ReactMouseEvent<HTMLAnchorElement>, product: CatalogProduct | null, context: StoreContext) {
   const link = event.currentTarget
   const nativeNavigation = event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey
     && (!link.target || link.target === '_self') && !link.hasAttribute('download')
+  const send = (callback?: () => void) => pushEvent('click_tiendanube', {
+    destination: 'tiendanube',
+    ...(product ? { product_id: product.tiendanubeVariantId, ecommerce: { currency: 'ARS', value: product.price, items: [productItem(product)] } } : {}),
+    section: context.section,
+    button_location: context.buttonLocation,
+  }, callback)
   if (nativeNavigation && pendingTiendanubeLinks.has(link)) {
     event.preventDefault()
     return
   }
   if (!nativeNavigation || !canMeasure()) {
-    pushEvent('click_tiendanube', {
-      destination: 'tiendanube',
-      ...(product ? { product_id: product.tiendanubeVariantId, ecommerce: { currency: 'ARS', value: product.price, items: [productItem(product)] } } : {}),
-      section: context.section,
-      button_location: context.buttonLocation,
-    })
+    send()
     return
   }
 
-  event.preventDefault()
-  pendingTiendanubeLinks.add(link)
-  const clickedAt = performance.now()
-  let navigated = false
-  let batchTimer: number | undefined
-  const navigate = () => {
-    if (navigated) return
-    navigated = true
-    pendingTiendanubeLinks.delete(link)
-    window.clearTimeout(fallback)
-    window.clearTimeout(batchTimer)
-    window.setTimeout(() => window.location.assign(link.href), 0)
-  }
-  const fallback = window.setTimeout(navigate, navigationTimeout)
-  const waitForBatch = () => {
-    if (navigated || batchTimer !== undefined) return
-    // GTM completes its tag before GA4 flushes its outgoing event batch.
-    batchTimer = window.setTimeout(navigate, Math.max(0, analyticsBatchWait - (performance.now() - clickedAt)))
-  }
-  const accepted = pushEvent('click_tiendanube', {
-    destination: 'tiendanube',
-    ...(product ? { product_id: product.tiendanubeVariantId, ecommerce: { currency: 'ARS', value: product.price, items: [productItem(product)] } } : {}),
-    section: context.section,
-    button_location: context.buttonLocation,
-  }, waitForBatch)
-  if (!accepted) {
-    navigate()
-    return
-  }
+  if (!deferSameTabNavigation(event, callback => send(callback))) send()
 }
